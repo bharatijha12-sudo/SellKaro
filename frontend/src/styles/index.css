@@ -1,0 +1,53 @@
+@import 'leaflet/dist/leaflet.css';
+@import './tokens.css';
+@import './animations.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--sk-bg-canvas);
+    color: var(--sk-text-primary);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sk-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.sk-pedestal-stage {
+  perspective: 1200px;
+}
+
+.sk-pedestal-card {
+  transform: rotateY(-4deg) rotateX(2deg);
+  transition: transform 320ms var(--sk-ease-out), box-shadow 320ms var(--sk-ease-out);
+  box-shadow: var(--sk-shadow-pedestal);
+}
+
+.sk-pedestal-card:hover {
+  transform: rotateY(0deg) rotateX(0deg) translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-pedestal-card {
+    transform: none;
+    transition: none;
+  }
+  .sk-pedestal-card:hover {
+    transform: none;
+  }
+}

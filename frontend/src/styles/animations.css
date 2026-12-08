@@ -1,0 +1,34 @@
+@keyframes skFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes skPulseSoft {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-sk-enter {
+  animation: skFadeSlideUp var(--sk-duration-base) var(--sk-ease-out) both;
+}
+
+.animate-sk-skeleton {
+  animation: skPulseSoft 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sk-enter,
+  .animate-sk-skeleton {
+    animation: none;
+  }
+}

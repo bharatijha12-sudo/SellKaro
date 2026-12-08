@@ -1,0 +1,328 @@
+import { AdminFlagItem, DisputeRecord, Order } from '../types/order';
+import { ConditionReport, VerificationResult } from '../types/report';
+import { TRUST_NOTICES } from '../config/constants';
+
+export const DEMO_REPORTS: ConditionReport[] = [
+  {
+    reportId: 'SK-R-9042',
+    version: 'v1.0',
+    listingId: 'SK-P-1042',
+    listingTitle: 'Apple iPhone 15 Pro · 256GB Natural Titanium',
+    sellerCredentialId: 'SK-ID-2204',
+    issuer: 'SellKaro Verification Service (Demo)',
+    createdAt: '2026-12-06T10:35:00Z',
+    status: 'Active',
+    evidencePhotos: [
+      {
+        id: 'ev-1',
+        label: 'Rear & Camera Housing (Studio Light)',
+        url: '/images/phone-studio.jpg',
+        capturedSource: 'Seller-uploaded photo',
+      },
+      {
+        id: 'ev-2',
+        label: 'Accessories & Box Serial Check',
+        url: '/images/audio-camera-studio.jpg',
+        capturedSource: 'Seller-uploaded photo',
+      },
+    ],
+    sellerDeclared: {
+      condition: 'Very Good',
+      knownDefects: ['Faint 2mm hairline scuff on lower titanium rail'],
+      accessories: ['Original braided USB-C cable', 'Box with matching serial label'],
+      summary: 'Single-owner unit purchased in Jan 2024. Never repaired or opened.',
+    },
+    sellerTested: {
+      disclaimer:
+        'Seller-reported functional checklist completed during listing. These are seller-tested claims, not independent lab diagnostics.',
+      checklist: [
+        { id: 'c1', label: 'Power-on & Boot', status: 'Pass', notes: 'Boots cleanly to iOS 18.2' },
+        { id: 'c2', label: 'USB-C Charging', status: 'Pass', notes: 'Charges via 20W PD adapter' },
+        { id: 'c3', label: 'Display & Touch', status: 'Pass', notes: 'No dead pixels or touch dead zones declared' },
+        { id: 'c4', label: 'Cameras & Face ID', status: 'Pass', notes: '0.5x / 1x / 3x lenses operational' },
+        { id: 'c5', label: 'Speaker & Microphone', status: 'Pass', notes: 'Voice memo capture verified by seller' },
+        { id: 'c6', label: 'Internal Motherboard / Liquid Sensor', status: 'Not Checked', notes: 'Requires physical technician teardown' },
+      ],
+    },
+    aiObservation: {
+      disclaimer: TRUST_NOTICES.aiLimitation,
+      ocrExtracted: {
+        ModelTextOCR: 'iPhone 15 Pro · 256 GB (detected on settings screenshot)',
+        BatteryMaxCapacityOCR: '91% (supporting screenshot only)',
+      },
+      findings: [
+        {
+          id: 'ai-1',
+          area: 'Model & Storage Consistency',
+          observation: 'OCR text from uploaded About screen matches declared iPhone 15 Pro 256GB.',
+          confidenceLabel: 'High Confidence',
+          mismatchFlagged: false,
+        },
+        {
+          id: 'ai-2',
+          area: 'Visible Frame Surface',
+          observation: 'No major glass crack detected in uploaded photos; minor lower-rail scuff disclosed by seller.',
+          confidenceLabel: 'High Confidence',
+          mismatchFlagged: false,
+        },
+      ],
+      requiresHumanReview: false,
+    },
+    professionalInspection: {
+      performed: false,
+      inspectorNote: 'No physical third-party lab inspection attached to this listing.',
+    },
+    unverifiedItems: [
+      'Long-term battery degradation beyond uploaded screenshot',
+      'Internal motherboard, liquid-contact indicators, and water-resistance seals',
+      'Carrier lock / EMI status beyond seller declaration',
+    ],
+    blockchainProof: {
+      registry: 'ProductRegistry',
+      reportHash: '0x8a94f2c1e0b74d3a6c5e12b890f4d3a7c6b5e412f91c',
+      txReference: '0x4d1e...88a2 (Polygon Amoy Testnet Demo)',
+      anchoredAt: '2026-12-06T10:36:12Z',
+      integrityMatchesDemo: true,
+      limitationNote: TRUST_NOTICES.hashLimitation,
+    },
+    isDemo: true,
+  },
+  {
+    reportId: 'SK-R-9055',
+    version: 'v1.0',
+    listingId: 'SK-P-1055',
+    listingTitle: 'Fujifilm X-T30 II Mirrorless + Sony WH-1000XM5 Studio Bundle',
+    sellerCredentialId: 'SK-ID-2891',
+    issuer: 'SellKaro Verification Service (Demo)',
+    createdAt: '2026-12-04T09:50:00Z',
+    status: 'Human Review',
+    evidencePhotos: [
+      {
+        id: 'ev-3',
+        label: 'Camera & Headphones Top Angle',
+        url: '/images/audio-camera-studio.jpg',
+        capturedSource: 'Seller-uploaded photo',
+      },
+    ],
+    sellerDeclared: {
+      condition: 'Good',
+      knownDefects: ['Minor wear on tripod baseplate', 'Replacement earcup cushions'],
+      accessories: ['NP-W126S battery', 'Headphone carry case', 'Lens cap'],
+      summary: 'Clean mirrorless body paired with studio headphones.',
+    },
+    sellerTested: {
+      disclaimer:
+        'Seller-reported functional checklist. Not an independent camera calibration test.',
+      checklist: [
+        { id: 'c1', label: 'Power-on & Shutter', status: 'Pass', notes: 'Shutter actuates normally' },
+        { id: 'c2', label: 'Sensor Dust / Optics', status: 'Issue Noted', notes: 'Slight dust speck at f/16' },
+        { id: 'c3', label: 'Headphone ANC & Bluetooth', status: 'Pass', notes: 'Pairs cleanly' },
+      ],
+    },
+    aiObservation: {
+      disclaimer: TRUST_NOTICES.aiLimitation,
+      ocrExtracted: {
+        LensSerialOCR: 'Partial glare obscured 2 digits on lens barrel',
+      },
+      findings: [
+        {
+          id: 'ai-3',
+          area: 'Lens Barrel Serial Visibility',
+          observation: 'Specular highlight obscured lens serial characters; AI confidence uncertain.',
+          confidenceLabel: 'Uncertain — Needs Human Review',
+          mismatchFlagged: true,
+        },
+      ],
+      requiresHumanReview: true,
+    },
+    professionalInspection: {
+      performed: false,
+      inspectorNote: 'Queued for human reviewer verification of lens serial photo.',
+    },
+    unverifiedItems: [
+      'Exact shutter actuation count firmware log',
+      'Headphone internal lithium cell cycle count',
+      'Lens barrel serial match pending human review',
+    ],
+    blockchainProof: {
+      registry: 'ProductRegistry',
+      reportHash: '0x2f71c0a94d8e3b15c6a7f0e2d8b4a1c9e3f5072a',
+      txReference: '0x91ab...3c09 (Polygon Amoy Testnet Demo)',
+      anchoredAt: '2026-12-04T09:52:00Z',
+      integrityMatchesDemo: true,
+      limitationNote: TRUST_NOTICES.hashLimitation,
+    },
+    isDemo: true,
+  },
+];
+
+export const DEMO_VERIFICATION_RESULTS: Record<string, VerificationResult> = {
+  'SK-R-9042': {
+    reportId: 'SK-R-9042',
+    listingId: 'SK-P-1042',
+    listingTitle: 'Apple iPhone 15 Pro · 256GB Natural Titanium',
+    version: 'v1.0',
+    status: 'Active',
+    issuer: 'SellKaro Verification Service (Demo)',
+    sellerCredentialId: 'SK-ID-2204',
+    sellerCredentialStatus: 'Active',
+    registeredHash: '0x8a94f2c1e0b74d3a6c5e12b890f4d3a7c6b5e412f91c',
+    computedHash: '0x8a94f2c1e0b74d3a6c5e12b890f4d3a7c6b5e412f91c',
+    hashMatches: true,
+    anchoredAt: '2026-12-06T10:36:12Z',
+    explanation:
+      'Retrieved report matches the hash registered in ProductRegistry (Demo). This confirms document integrity since registration, not that seller claims are true.',
+    isDemo: true,
+  },
+  'SK-R-9055': {
+    reportId: 'SK-R-9055',
+    listingId: 'SK-P-1055',
+    listingTitle: 'Fujifilm X-T30 II Mirrorless + Sony WH-1000XM5 Studio Bundle',
+    version: 'v1.0',
+    status: 'Human Review',
+    issuer: 'SellKaro Verification Service (Demo)',
+    sellerCredentialId: 'SK-ID-2891',
+    sellerCredentialStatus: 'Pending',
+    registeredHash: '0x2f71c0a94d8e3b15c6a7f0e2d8b4a1c9e3f5072a',
+    computedHash: '0x2f71c0a94d8e3b15c6a7f0e2d8b4a1c9e3f5072a',
+    hashMatches: true,
+    anchoredAt: '2026-12-04T09:52:00Z',
+    explanation:
+      'Hash matches registered content, but report is flagged for human review due to uncertain OCR serial glare.',
+    isDemo: true,
+  },
+  'SK-R-REVOKED': {
+    reportId: 'SK-R-REVOKED',
+    listingId: 'SK-P-0991',
+    listingTitle: 'Demo Superseded / Tampered Report Simulation',
+    version: 'v1.0',
+    status: 'Revoked',
+    issuer: 'SellKaro Governance (Demo)',
+    sellerCredentialId: 'SK-ID-0999',
+    sellerCredentialStatus: 'Revoked',
+    registeredHash: '0x1111aaaa2222bbbb3333cccc4444dddd5555eeee',
+    computedHash: '0x9999ffff8888eeee7777dddd6666cccc5555aaaa',
+    hashMatches: false,
+    anchoredAt: '2026-11-18T14:00:00Z',
+    explanation:
+      'HASH MISMATCH & REVOKED (Demo): Retrieved payload differs from the ProductRegistry hash and the issuer credential was revoked.',
+    isDemo: true,
+  },
+};
+
+export const DEMO_ORDERS: Order[] = [
+  {
+    orderId: 'SK-ORD-4401',
+    kind: 'product',
+    listingId: 'SK-P-1042',
+    listingTitle: 'Apple iPhone 15 Pro · 256GB Natural Titanium',
+    buyerId: 'usr-buyer-01',
+    sellerId: 'usr-seller-01',
+    sellerName: 'Riya Kapoor',
+    amountInr: 74500,
+    status: 'In Transit / In Progress',
+    createdAt: '2026-12-07T09:00:00Z',
+    inspectionWindowEndsAt: '2026-12-11T09:00:00Z',
+    deliveryAddress: {
+      id: 'addr-1',
+      label: 'Indiranagar Studio (Demo)',
+      recipientName: 'Aarav Mehta',
+      line1: '42, 100 Feet Road, HAL 2nd Stage',
+      city: 'Bengaluru',
+      state: 'Karnataka',
+      pinCode: '560038',
+      lat: 12.9716,
+      lng: 77.6412,
+      serviceable: true,
+    },
+    deliveryOtpDemo: '4829',
+    deliveryConfirmedDemo: false,
+    reportId: 'SK-R-9042',
+    milestones: [
+      { id: 'm1', title: 'Demo Order Placed (Sandbox)', timestamp: '07 Dec, 09:00', registryEvent: 'TransactionRegistry::ORDER_CREATED', completed: true },
+      { id: 'm2', title: 'Seller Confirmed & Report Attached', timestamp: '07 Dec, 11:15', registryEvent: 'TransactionRegistry::SELLER_CONFIRMED', completed: true },
+      { id: 'm3', title: 'Courier Dispatched to Bengaluru 560038', timestamp: '08 Dec, 08:30', registryEvent: 'TransactionRegistry::DISPATCHED', completed: true },
+      { id: 'm4', title: 'Buyer Delivery OTP Handover (Demo: 4829)', timestamp: 'Pending', registryEvent: 'TransactionRegistry::DELIVERY_OTP_CONFIRMED', completed: false },
+    ],
+    isDemo: true,
+  },
+  {
+    orderId: 'SK-ORD-4410',
+    kind: 'service',
+    listingId: 'SK-S-2011',
+    listingTitle: 'React + TypeScript Frontend Architecture & Core Web Vitals Audit',
+    packageName: 'Standard Package (7 Days)',
+    buyerId: 'usr-buyer-01',
+    sellerId: 'usr-seller-01',
+    sellerName: 'Riya Kapoor',
+    amountInr: 32000,
+    status: 'Delivered / Submitted',
+    createdAt: '2026-12-03T12:00:00Z',
+    inspectionWindowEndsAt: '2026-12-10T18:00:00Z',
+    deliveryConfirmedDemo: false,
+    reportId: null,
+    milestones: [
+      { id: 'm1', title: 'Milestone 1: Repo Scope & Kickoff Brief', timestamp: '03 Dec, 12:10', registryEvent: 'TransactionRegistry::MILESTONE_LOCKED', completed: true },
+      { id: 'm2', title: 'Milestone 2: Audit Scorecard + PR Submitted', timestamp: '08 Dec, 17:45', registryEvent: 'TransactionRegistry::DELIVERABLE_SUBMITTED', completed: true },
+      { id: 'm3', title: 'Buyer Acceptance & Sandbox Release', timestamp: 'Awaiting Review', registryEvent: 'TransactionRegistry::MILESTONE_RELEASED', completed: false },
+    ],
+    isDemo: true,
+  },
+];
+
+export const DEMO_DISPUTES: DisputeRecord[] = [
+  {
+    disputeId: 'SK-DSP-301',
+    orderId: 'SK-ORD-4388',
+    listingId: 'SK-P-1055',
+    listingTitle: 'Fujifilm X-T30 II Mirrorless + Sony WH-1000XM5 Studio Bundle',
+    reportId: 'SK-R-9055',
+    openedBy: 'Aarav Mehta (@aarav.m)',
+    reason: 'Undeclared dust / accessory mismatch',
+    explanation:
+      'Buyer opened a post-delivery inspection case within the 48-hour window noting an extra lens hood mark not visible in listing photos.',
+    evidenceItems: ['unboxing-frame-01.jpg (Demo)', 'report-SK-R-9055-baseline'],
+    status: 'Under Human Review',
+    reviewerNote: 'Assigned to human reviewer Ananya Rao. AI and blockchain do not auto-decide disputes.',
+    disputeHash: '0x6c3e9a01b4f28d7e5c1a3094f8e2b6d17c5a903e',
+    registry: 'DisputeRegistry',
+    createdAt: '2026-12-08T14:20:00Z',
+    isDemo: true,
+  },
+];
+
+export const DEMO_ADMIN_FLAGS: AdminFlagItem[] = [
+  {
+    id: 'FLG-101',
+    targetType: 'AI QuickCheck',
+    targetId: 'SK-R-9055',
+    title: 'Fujifilm X-T30 II — Specular Glare on Serial OCR',
+    reason: 'AI confidence uncertain; human reviewer must inspect uploaded lens barrel image.',
+    severity: 'High',
+    status: 'Pending Human Review',
+    submittedAt: '2026-12-04T09:52:00Z',
+    isDemo: true,
+  },
+  {
+    id: 'FLG-102',
+    targetType: 'Account KYC (Demo)',
+    targetId: 'SK-ID-2891',
+    title: 'Kabir Nair (@kabir.labs) — Seller & Freelancer KYC Review',
+    reason: 'New seller onboarding awaiting human approval of demo credential.',
+    severity: 'Medium',
+    status: 'Pending Human Review',
+    submittedAt: '2026-12-01T14:15:00Z',
+    isDemo: true,
+  },
+  {
+    id: 'FLG-103',
+    targetType: 'Listing',
+    targetId: 'SK-P-1061',
+    title: 'Google Pixel 9 Pro — Published Without Condition Report',
+    reason: 'Listing lacks QuickCheck evidence; buyer warning badge required.',
+    severity: 'Medium',
+    status: 'Flagged',
+    submittedAt: '2026-12-03T18:05:00Z',
+    isDemo: true,
+  },
+];
