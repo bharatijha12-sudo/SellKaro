@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum ListingType {
+  PRODUCT
+  SERVICE
+}
+
+enum ListingStatus {
+  DRAFT
+  ACTIVE
+  SOLD
+  INACTIVE
+  REMOVED
+}
+
+enum ProductCondition {
+  NEW
+  LIKE_NEW
+  GOOD
+  FAIR
+  POOR
+}
+
+enum ServiceStatus {
+  ACTIVE
+  INACTIVE
+  COMPLETED
+}
+
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  role         UserRole @default(USER)
+  isActive     Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  listings           Listing[]
+  freelancerServices FreelancerService[]
+}
+
+model Listing {
+  id          String        @id @default(cuid())
+  title       String
+  description String
+  price       Decimal       @db.Decimal(12, 2)
+  type        ListingType
+  status      ListingStatus @default(DRAFT)
+
+  category String?
+  location String?
+  images   Json?
+
+  condition ProductCondition?
+  brand     String?
+  model     String?
+
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+  @@index([type, status])
+  @@index([createdAt])
+}
+
+model FreelancerService {
+  id          String        @id @default(cuid())
+  title       String
+  description String
+  price       Decimal       @db.Decimal(12, 2)
+  status      ServiceStatus @default(ACTIVE)
+
+  freelancerId String
+  freelancer   User   @relation(fields: [freelancerId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  milestones ServiceMilestone[]
+
+  @@index([freelancerId])
+  @@index([status])
+}
+
+model ServiceMilestone {
+  id          String          @id @default(cuid())
+  title       String
+  description String?
+  amount      Decimal         @db.Decimal(12, 2)
+  status      MilestoneStatus @default(PENDING)
+
+  serviceId String
+  service   FreelancerService @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([serviceId])
+  @@index([status])
+}
