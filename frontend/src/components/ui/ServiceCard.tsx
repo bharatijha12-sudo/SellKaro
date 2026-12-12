@@ -10,16 +10,19 @@ export function ServiceCard({ service }: { service: ServiceListing }) {
   const wishlisted = wishlistIds.includes(service.id);
 
   return (
-    <article className="group flex flex-col rounded-[var(--sk-radius-lg)] border border-[var(--sk-border-subtle)] bg-[var(--sk-bg-surface)] p-3.5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover">
+    <article className="group flex flex-col rounded-[var(--sk-radius-lg)] border border-[var(--sk-border-subtle)] bg-[var(--sk-bg-surface)] p-3.5 shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-[var(--sk-border-strong)] hover:shadow-card-hover">
       <div className="relative overflow-hidden rounded-[var(--sk-radius-md)] bg-[var(--sk-bg-subtle)]">
         <Link to={`/services/${service.id}`} className="block aspect-[4/3] w-full">
           <img
             src={service.images[0]}
             alt={service.title}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
             loading="lazy"
           />
         </Link>
+        <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--sk-bg-dark)]/85 px-2.5 py-0.5 text-[10px] font-semibold text-white">
+          {service.category}
+        </span>
         <button
           type="button"
           onClick={() => toggleWishlist(service.id)}
@@ -31,30 +34,35 @@ export function ServiceCard({ service }: { service: ServiceListing }) {
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <Badge tone="dark">Online Service</Badge>
+        <span className="text-xs font-semibold text-[var(--sk-text-primary)]">
+          {service.freelancerName}
+        </span>
         {service.freelancerCredentialStatus === 'Active' ? (
           <Badge tone="trust">
-            <ShieldCheck className="h-3 w-3" /> ID Active
+            <ShieldCheck className="h-3 w-3" /> Verified ID
           </Badge>
         ) : (
           <Badge tone="warn">ID {service.freelancerCredentialStatus}</Badge>
         )}
       </div>
 
-      <Link to={`/services/${service.id}`} className="mt-2.5 block flex-1">
+      <Link to={`/services/${service.id}`} className="mt-2 block flex-1">
         <h3 className="font-display text-sm font-semibold leading-snug text-[var(--sk-text-primary)] group-hover:text-[var(--sk-text-brand)] line-clamp-2">
           {service.title}
         </h3>
+        <p className="mt-1 line-clamp-2 text-xs text-[var(--sk-text-secondary)]">
+          {service.summary}
+        </p>
       </Link>
 
-      <div className="mt-2 flex items-center gap-2 text-xs text-[var(--sk-text-secondary)]">
+      <div className="mt-2.5 flex items-center gap-2 text-xs text-[var(--sk-text-muted)]">
         <span className="inline-flex items-center gap-1">
-          <Clock className="h-3 w-3 text-[var(--sk-text-muted)]" />
-          {service.deliveryDays}d SLA
+          <Clock className="h-3 w-3" />
+          {service.deliveryDays}d delivery
         </span>
         <span aria-hidden="true">·</span>
         <span className="inline-flex items-center gap-1 truncate">
-          <Globe className="h-3 w-3 text-[var(--sk-text-muted)]" />
+          <Globe className="h-3 w-3" />
           {service.deliveryMode}
         </span>
       </div>
@@ -72,7 +80,7 @@ export function ServiceCard({ service }: { service: ServiceListing }) {
           to={`/services/${service.id}`}
           className="text-xs font-semibold text-[var(--sk-text-brand)] hover:underline"
         >
-          {service.packages.length} Tiers →
+          View Packages →
         </Link>
       </div>
     </article>

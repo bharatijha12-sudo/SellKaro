@@ -62,6 +62,17 @@ const imagesSchema = z
   .max(10, "A maximum of 10 images is allowed")
   .optional();
 
+const stringArraySchema = z.array(z.string().trim().max(250)).max(25).optional();
+
+const specsSchema = z.record(z.string(), z.string().max(300)).optional();
+
+const checklistItemSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  label: z.string().trim().min(1).max(120),
+  status: z.enum(["Pass", "Issue Noted", "Not Checked"]),
+  notes: z.string().trim().max(300).optional().default(""),
+});
+
 const createListingSchema = z.object({
   title: z
     .string({ required_error: "Title is required" })
@@ -88,6 +99,12 @@ const createListingSchema = z.object({
   condition: z.nativeEnum(ProductCondition).optional(),
   brand: optionalTrimmedString(80),
   model: optionalTrimmedString(100),
+  variant: optionalTrimmedString(120),
+  batteryHealth: optionalTrimmedString(120),
+  knownDefects: stringArraySchema,
+  accessories: stringArraySchema,
+  specs: specsSchema,
+  sellerChecklist: z.array(checklistItemSchema).max(20).optional(),
 });
 
 const updateListingSchema = z
@@ -115,6 +132,12 @@ const updateListingSchema = z
     condition: z.nativeEnum(ProductCondition).nullable().optional(),
     brand: optionalTrimmedString(80).nullable(),
     model: optionalTrimmedString(100).nullable(),
+    variant: optionalTrimmedString(120).nullable(),
+    batteryHealth: optionalTrimmedString(120).nullable(),
+    knownDefects: stringArraySchema.nullable(),
+    accessories: stringArraySchema.nullable(),
+    specs: specsSchema.nullable(),
+    sellerChecklist: z.array(checklistItemSchema).max(20).nullable().optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided for update",

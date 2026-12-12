@@ -6,15 +6,23 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { TrustNoticeBanner } from '../features/trust/TrustNoticeBanner';
 import { DEMO_REPORTS } from '../mocks/reports';
+import { trustService } from '../services/trustService';
 import { ConditionReport } from '../types/report';
 
 export function QuickCheckPage() {
   const { id } = useParams<{ id: string }>();
+  const [reports, setReports] = useState<ConditionReport[]>(DEMO_REPORTS);
   const [report, setReport] = useState<ConditionReport>(DEMO_REPORTS[0]);
 
   useEffect(() => {
-    const matched = DEMO_REPORTS.find((r) => r.listingId === id || r.reportId === id);
-    if (matched) setReport(matched);
+    void trustService.getAllReports().then((all) => {
+      if (all.length > 0) setReports(all);
+    });
+    if (id) {
+      void trustService.getReportById(id).then((found) => {
+        if (found) setReport(found);
+      });
+    }
   }, [id]);
 
   return (
@@ -23,7 +31,7 @@ export function QuickCheckPage() {
         <div className="flex flex-col justify-between gap-4 border-b border-[var(--sk-border-subtle)] pb-6 sm:flex-row sm:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="brand">AI-Assisted QuickCheck (Demo)</Badge>
+              <Badge tone="brand">AI-Assisted QuickCheck</Badge>
               <Badge tone={report.status === 'Active' ? 'trust' : 'warn'}>{report.status}</Badge>
             </div>
             <h1 className="mt-2 font-display text-2xl font-bold">{report.listingTitle}</h1>
@@ -33,7 +41,7 @@ export function QuickCheckPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {DEMO_REPORTS.map((r) => (
+            {reports.slice(0, 4).map((r) => (
               <Button
                 key={r.reportId}
                 size="sm"

@@ -1,35 +1,50 @@
-/* SellKaro Design System Tokens — aligned 1:1 with Figma 00 Foundations */
-:root {
-  /* Surfaces */
-  --sk-bg-canvas: #FAF9F6;
+/* SellKaro 4-Theme Design Token System
+ * Themes:
+ *   editorial  (Theme 1, default) — Vibrant Editorial: Coral Pink, Warm Orange, Cream, Soft Blush, Burgundy
+ *   emerald    (Theme 2)          — Luxury Emerald: Deep Emerald, Ivory, Sage Green, Muted Gold
+ *   commerce   (Theme 3)          — Modern Commerce: Vibrant Violet, Electric Blue, White, Soft Lavender
+ *   midnight   (Theme 4)          — Premium Midnight: Charcoal, Deep Navy, Lavender, Electric Purple, Cyan
+ */
+
+:root,
+:root[data-theme='editorial'] {
+  color-scheme: light;
+  --sk-bg-canvas: #FFF9F2;        /* Cream */
   --sk-bg-surface: #FFFFFF;
-  --sk-bg-subtle: #F2F0EC;
-  --sk-bg-brand: #243B6B;
-  --sk-bg-brand-hover: #182542;
-  --sk-bg-brand-soft: #EAEEF7;
-  --sk-bg-dark: #121316;
+  --sk-bg-subtle: #FDEAE4;        /* Soft blush */
+  --sk-bg-brand: #E85D68;         /* Coral pink */
+  --sk-bg-brand-hover: #7A1E3A;   /* Burgundy hover accent */
+  --sk-bg-brand-soft: #FCE2DF;
+  --sk-bg-secondary: #F48C42;     /* Warm orange */
+  --sk-bg-accent: #7A1E3A;        /* Burgundy accent */
+  --sk-bg-highlight: #FDEAE4;
+  --sk-bg-sage: #FCECE4;
+  --sk-bg-dark: #2A121B;          /* Deep burgundy charcoal */
 
-  /* Ink */
-  --sk-text-primary: #121316;
-  --sk-text-secondary: #4E535E;
-  --sk-text-muted: #7A808C;
+  --sk-text-primary: #24161B;
+  --sk-text-secondary: #5B3E47;
+  --sk-text-muted: #886A73;
   --sk-text-inverse: #FFFFFF;
-  --sk-text-brand: #243B6B;
+  --sk-text-brand: #B82946;
 
-  /* Borders */
-  --sk-border-subtle: #E5E2DC;
-  --sk-border-strong: #CFCAC1;
-  --sk-border-focus: #243B6B;
+  --sk-border-subtle: #F3D9D2;
+  --sk-border-strong: #E4B9AE;
+  --sk-border-focus: #E85D68;
 
-  /* Status & Trust */
-  --sk-trust: #0F8A5F;
-  --sk-trust-soft: #E6F5EE;
-  --sk-warn: #C97A16;
-  --sk-warn-soft: #FDF3E3;
-  --sk-danger: #C83A3A;
-  --sk-danger-soft: #FCEAEA;
+  --sk-trust: #16795B;
+  --sk-trust-soft: #E5F5EE;
+  --sk-warn: #B8650A;
+  --sk-warn-soft: #FEF3DF;
+  --sk-danger: #B91C3B;
+  --sk-danger-soft: #FDE8EC;
 
-  /* Spacing */
+  --sk-hero-surface: linear-gradient(135deg, #FFF9F2 0%, #FDEAE4 60%, #FBE0D4 100%);
+  --sk-hero-overlay: linear-gradient(115deg, rgba(42, 18, 27, 0.90) 0%, rgba(122, 30, 58, 0.72) 55%, rgba(232, 93, 104, 0.45) 100%);
+  --sk-hero-text: #FFFFFF;
+  --sk-hero-subtext: rgba(255, 249, 242, 0.90);
+  --sk-header-bg: rgba(255, 249, 242, 0.94);
+
+  /* Spacing & Radii */
   --sk-space-2xs: 4px;
   --sk-space-xs: 8px;
   --sk-space-sm: 12px;
@@ -39,21 +54,145 @@
   --sk-space-2xl: 48px;
   --sk-space-3xl: 64px;
 
-  /* Radii */
   --sk-radius-sm: 6px;
   --sk-radius-md: 10px;
   --sk-radius-lg: 14px;
-  --sk-radius-xl: 20px;
+  --sk-radius-xl: 18px;
   --sk-radius-full: 9999px;
 
-  /* Elevation & Subtle 3D Depth */
-  --sk-shadow-card: 0 1px 3px rgba(18, 19, 22, 0.05), 0 6px 16px -4px rgba(18, 19, 22, 0.04);
-  --sk-shadow-card-hover: 0 4px 8px -1px rgba(18, 19, 22, 0.07), 0 16px 32px -8px rgba(18, 19, 22, 0.09);
-  --sk-shadow-pedestal: 0 12px 24px -6px rgba(18, 19, 22, 0.08), 0 24px 48px -12px rgba(18, 19, 22, 0.12);
-  --sk-shadow-modal: 0 24px 48px -12px rgba(18, 19, 22, 0.16);
+  /* Elevation */
+  --sk-shadow-card: 0 2px 6px rgba(36, 22, 27, 0.04), 0 8px 24px -6px rgba(232, 93, 104, 0.10);
+  --sk-shadow-card-hover: 0 10px 22px -6px rgba(36, 22, 27, 0.09), 0 22px 38px -10px rgba(122, 30, 58, 0.14);
+  --sk-shadow-pedestal: 0 18px 36px -12px rgba(42, 18, 27, 0.28);
+  --sk-shadow-modal: 0 24px 48px -12px rgba(36, 22, 27, 0.24);
 
   /* Motion */
   --sk-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --sk-duration-fast: 180ms;
-  --sk-duration-base: 240ms;
+  --sk-duration-base: 260ms;
+}
+
+:root[data-theme='emerald'] {
+  color-scheme: light;
+  --sk-bg-canvas: #FAF8F1;        /* Ivory */
+  --sk-bg-surface: #FFFFFF;
+  --sk-bg-subtle: #EAEFE8;        /* Soft sage mist */
+  --sk-bg-brand: #0F5E46;         /* Deep emerald */
+  --sk-bg-brand-hover: #0A4332;
+  --sk-bg-brand-soft: #E0EFE9;
+  --sk-bg-secondary: #7DA18A;     /* Sage green */
+  --sk-bg-accent: #C5A059;        /* Muted gold */
+  --sk-bg-highlight: #F3EAD6;
+  --sk-bg-sage: #E5ECE3;
+  --sk-bg-dark: #15241D;
+
+  --sk-text-primary: #192720;
+  --sk-text-secondary: #43564C;
+  --sk-text-muted: #6C7E74;
+  --sk-text-inverse: #FFFFFF;
+  --sk-text-brand: #0F5E46;
+
+  --sk-border-subtle: #DCE3D8;
+  --sk-border-strong: #C2CEBF;
+  --sk-border-focus: #0F5E46;
+
+  --sk-trust: #0F5E46;
+  --sk-trust-soft: #DFEFE9;
+  --sk-warn: #A86A14;
+  --sk-warn-soft: #FAF1DE;
+  --sk-danger: #B83535;
+  --sk-danger-soft: #FCEAEA;
+
+  --sk-hero-surface: linear-gradient(135deg, #FAF8F1 0%, #E5ECE3 100%);
+  --sk-hero-overlay: linear-gradient(115deg, rgba(21, 36, 29, 0.92) 0%, rgba(15, 94, 70, 0.72) 58%, rgba(197, 160, 89, 0.35) 100%);
+  --sk-hero-text: #FAF8F1;
+  --sk-hero-subtext: rgba(250, 248, 241, 0.90);
+  --sk-header-bg: rgba(250, 248, 241, 0.94);
+
+  --sk-shadow-card: 0 2px 6px rgba(25, 39, 32, 0.04), 0 8px 22px -4px rgba(15, 94, 70, 0.08);
+  --sk-shadow-card-hover: 0 8px 18px -4px rgba(25, 39, 32, 0.09), 0 20px 36px -10px rgba(15, 94, 70, 0.14);
+}
+
+:root[data-theme='commerce'] {
+  color-scheme: light;
+  --sk-bg-canvas: #F8F8FD;        /* Clean white-lavender */
+  --sk-bg-surface: #FFFFFF;
+  --sk-bg-subtle: #EDE9FE;        /* Soft lavender */
+  --sk-bg-brand: #7C3AED;         /* Vibrant violet */
+  --sk-bg-brand-hover: #5B21B6;
+  --sk-bg-brand-soft: #EDE9FE;
+  --sk-bg-secondary: #2563EB;     /* Electric blue */
+  --sk-bg-accent: #2563EB;
+  --sk-bg-highlight: #DBEAFE;
+  --sk-bg-sage: #ECE9FE;
+  --sk-bg-dark: #1A173B;
+
+  --sk-text-primary: #18182E;
+  --sk-text-secondary: #4B4B6B;
+  --sk-text-muted: #767698;
+  --sk-text-inverse: #FFFFFF;
+  --sk-text-brand: #6D28D9;
+
+  --sk-border-subtle: #E2DFF5;
+  --sk-border-strong: #C9C3EA;
+  --sk-border-focus: #7C3AED;
+
+  --sk-trust: #0E8A63;
+  --sk-trust-soft: #E3F6EE;
+  --sk-warn: #B8670E;
+  --sk-warn-soft: #FEF2E1;
+  --sk-danger: #C9364A;
+  --sk-danger-soft: #FDECEF;
+
+  --sk-hero-surface: linear-gradient(135deg, #FFFFFF 0%, #EDE9FE 55%, #DBEAFE 100%);
+  --sk-hero-overlay: linear-gradient(115deg, rgba(26, 23, 59, 0.92) 0%, rgba(91, 33, 182, 0.72) 55%, rgba(37, 99, 235, 0.45) 100%);
+  --sk-hero-text: #FFFFFF;
+  --sk-hero-subtext: rgba(248, 248, 253, 0.90);
+  --sk-header-bg: rgba(255, 255, 255, 0.94);
+
+  --sk-shadow-card: 0 2px 6px rgba(24, 24, 46, 0.04), 0 8px 24px -6px rgba(124, 58, 237, 0.10);
+  --sk-shadow-card-hover: 0 10px 22px -6px rgba(24, 24, 46, 0.08), 0 22px 38px -10px rgba(37, 99, 235, 0.15);
+}
+
+:root[data-theme='midnight'] {
+  color-scheme: dark;
+  --sk-bg-canvas: #13141C;        /* Charcoal */
+  --sk-bg-surface: #1B1E2E;       /* Deep navy surface */
+  --sk-bg-subtle: #252940;
+  --sk-bg-brand: #9333EA;         /* Electric purple */
+  --sk-bg-brand-hover: #7E22CE;
+  --sk-bg-brand-soft: #2D224E;
+  --sk-bg-secondary: #22D3EE;     /* Cyan accent */
+  --sk-bg-accent: #C4B5FD;        /* Lavender */
+  --sk-bg-highlight: #252A44;
+  --sk-bg-sage: #212438;
+  --sk-bg-dark: #0B0C12;
+
+  --sk-text-primary: #F5F4FF;
+  --sk-text-secondary: #C8C4E4;
+  --sk-text-muted: #9490B8;
+  --sk-text-inverse: #FFFFFF;
+  --sk-text-brand: #C4B5FD;
+
+  --sk-border-subtle: #2E324B;
+  --sk-border-strong: #454A6D;
+  --sk-border-focus: #C4B5FD;
+
+  --sk-trust: #22D3EE;
+  --sk-trust-soft: rgba(34, 211, 238, 0.14);
+  --sk-warn: #FBBF24;
+  --sk-warn-soft: rgba(251, 191, 36, 0.14);
+  --sk-danger: #FB7185;
+  --sk-danger-soft: rgba(251, 113, 133, 0.16);
+
+  --sk-hero-surface: linear-gradient(135deg, #13141C 0%, #1B1E2E 65%, #2D224E 100%);
+  --sk-hero-overlay: linear-gradient(115deg, rgba(11, 12, 18, 0.94) 0%, rgba(27, 30, 46, 0.80) 55%, rgba(147, 51, 234, 0.35) 100%);
+  --sk-hero-text: #F5F4FF;
+  --sk-hero-subtext: rgba(235, 232, 255, 0.88);
+  --sk-header-bg: rgba(19, 20, 28, 0.92);
+
+  --sk-shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28), 0 12px 28px -6px rgba(0, 0, 0, 0.38);
+  --sk-shadow-card-hover: 0 10px 24px rgba(0, 0, 0, 0.40), 0 22px 40px -8px rgba(147, 51, 234, 0.22);
+  --sk-shadow-pedestal: 0 20px 44px -10px rgba(0, 0, 0, 0.60);
+  --sk-shadow-modal: 0 28px 60px -12px rgba(0, 0, 0, 0.68);
 }

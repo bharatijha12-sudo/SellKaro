@@ -6,6 +6,10 @@ const PUBLIC_USER_SELECT = {
   id: true,
   name: true,
   role: true,
+  handle: true,
+  city: true,
+  credentialId: true,
+  credentialStatus: true,
 };
 
 function toDecimal(value) {
@@ -14,9 +18,21 @@ function toDecimal(value) {
 
 function serializeListing(listing) {
   if (!listing) return null;
+  const reports = Array.isArray(listing.conditionReports) ? listing.conditionReports : [];
+  const latestReport = reports.length > 0 ? reports[reports.length - 1] : null;
+  const { conditionReports, ...rest } = listing;
   return {
-    ...listing,
+    ...rest,
     price: listing.price.toFixed(2),
+    latestReport: latestReport
+      ? {
+          reportCode: latestReport.reportCode,
+          status: latestReport.status,
+          reportHash: latestReport.reportHash,
+          txHash: latestReport.txHash || null,
+          anchoredAt: latestReport.anchoredAt || latestReport.createdAt,
+        }
+      : null,
   };
 }
 
@@ -139,10 +155,17 @@ async function createListing(userId, payload) {
       condition: payload.condition ?? null,
       brand: payload.brand ?? null,
       model: payload.model ?? null,
+      variant: payload.variant ?? null,
+      batteryHealth: payload.batteryHealth ?? null,
+      knownDefects: payload.knownDefects !== undefined ? payload.knownDefects : Prisma.DbNull,
+      accessories: payload.accessories !== undefined ? payload.accessories : Prisma.DbNull,
+      specs: payload.specs !== undefined ? payload.specs : Prisma.DbNull,
+      sellerChecklist: payload.sellerChecklist !== undefined ? payload.sellerChecklist : Prisma.DbNull,
       ownerId: userId,
     },
     include: {
       owner: { select: PUBLIC_USER_SELECT },
+      conditionReports: true,
     },
   });
 
@@ -194,6 +217,7 @@ async function listListings(query, currentUser) {
       orderBy: buildSortOrder(query.sortBy),
       include: {
         owner: { select: PUBLIC_USER_SELECT },
+        conditionReports: true,
       },
     }),
     prisma.listing.count({ where }),
@@ -215,6 +239,7 @@ async function getListingById(id, currentUser, requiredType = null) {
     where: { id },
     include: {
       owner: { select: PUBLIC_USER_SELECT },
+      conditionReports: true,
     },
   });
 
@@ -259,12 +284,27 @@ async function updateListing(id, currentUser, payload) {
   if (payload.condition !== undefined) data.condition = payload.condition;
   if (payload.brand !== undefined) data.brand = payload.brand;
   if (payload.model !== undefined) data.model = payload.model;
+  if (payload.variant !== undefined) data.variant = payload.variant;
+  if (payload.batteryHealth !== undefined) data.batteryHealth = payload.batteryHealth;
+  if (payload.knownDefects !== undefined) {
+    data.knownDefects = payload.knownDefects === null ? Prisma.DbNull : payload.knownDefects;
+  }
+  if (payload.accessories !== undefined) {
+    data.accessories = payload.accessories === null ? Prisma.DbNull : payload.accessories;
+  }
+  if (payload.specs !== undefined) {
+    data.specs = payload.specs === null ? Prisma.DbNull : payload.specs;
+  }
+  if (payload.sellerChecklist !== undefined) {
+    data.sellerChecklist = payload.sellerChecklist === null ? Prisma.DbNull : payload.sellerChecklist;
+  }
 
   const updated = await prisma.listing.update({
     where: { id },
     data,
     include: {
       owner: { select: PUBLIC_USER_SELECT },
+      conditionReports: true,
     },
   });
 
@@ -285,6 +325,7 @@ async function deleteListing(id, currentUser) {
     data: { status: ListingStatus.REMOVED },
     include: {
       owner: { select: PUBLIC_USER_SELECT },
+      conditionReports: true,
     },
   });
 

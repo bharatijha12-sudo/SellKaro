@@ -28,6 +28,9 @@ const registerSchema = z.object({
     ])
     .optional()
     .transform((val) => (val === "" ? undefined : val)),
+  city: z.string().trim().max(80).optional(),
+  accountTrack: z.enum(["BUYER", "SELLER", "buyer", "seller"]).optional(),
+  otpVerifiedDemo: z.boolean().optional(),
 });
 
 const loginSchema = z.object({
@@ -42,8 +45,41 @@ const loginSchema = z.object({
     .max(128, "Password must not exceed 128 characters"),
 });
 
+const otpSendSchema = z.object({
+  contact: z.string().trim().min(4).max(120),
+  channel: z.enum(["mobile", "email"]).optional().default("mobile"),
+});
+
+const otpVerifySchema = z.object({
+  contact: z.string().trim().min(4).max(120).optional(),
+  otp: z.string().trim().min(4).max(8),
+  channel: z.enum(["mobile", "email"]).optional().default("mobile"),
+});
+
+const updateProfileSchema = z
+  .object({
+    name: z.string().trim().min(2).max(100).optional(),
+    city: z.string().trim().min(2).max(80).optional(),
+    bio: z.string().trim().max(500).optional(),
+    phone: z.string().trim().min(7).max(20).optional(),
+    accountTrack: z.enum(["BUYER", "SELLER"]).optional(),
+  })
+  .refine((d) => Object.keys(d).length > 0, {
+    message: "Provide at least one profile field to update",
+  });
+
+const submitKycSchema = z.object({
+  docType: z.enum(["PAN", "AADHAAR", "PASSPORT", "DRIVING_LICENSE"]).default("PAN"),
+  docRefLast4: z.string().trim().min(4).max(32),
+  city: z.string().trim().min(2).max(80).optional(),
+});
+
 module.exports = {
   registerSchema,
   loginSchema,
+  otpSendSchema,
+  otpVerifySchema,
+  updateProfileSchema,
+  submitKycSchema,
   validate,
 };

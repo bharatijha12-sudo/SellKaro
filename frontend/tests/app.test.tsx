@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import React, { useEffect } from 'react';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { AppProviders } from '../src/app/providers';
+import { AppProviders, useAppContext } from '../src/app/providers';
 import { HomePage } from '../src/pages/HomePage';
 import { SearchPage } from '../src/pages/SearchPage';
+import { ServicesMarketplacePage } from '../src/pages/ServicesMarketplacePage';
 import { ProductDetailPage } from '../src/pages/ProductDetailPage';
 import { ServiceDetailPage } from '../src/pages/ServiceDetailPage';
 import { ConditionReportPage } from '../src/pages/ConditionReportPage';
@@ -14,6 +16,12 @@ import { BuyerDashboardPage } from '../src/pages/BuyerDashboardPage';
 import { OrderTrackingPage } from '../src/pages/OrderTrackingPage';
 import { QuickCheckPage } from '../src/pages/QuickCheckPage';
 import { DisputePage } from '../src/pages/DisputePage';
+import { RegisterPage } from '../src/pages/RegisterPage';
+import { HowItWorksPage } from '../src/pages/HowItWorksPage';
+import { TrustVerificationPage } from '../src/pages/TrustVerificationPage';
+import { ProfilePage } from '../src/pages/ProfilePage';
+import { TermsPage } from '../src/pages/InfoPages';
+import { UserRole } from '../src/types/auth';
 
 function renderWithProviders(ui: React.ReactElement, initialEntry = '/') {
   return render(
@@ -23,30 +31,66 @@ function renderWithProviders(ui: React.ReactElement, initialEntry = '/') {
   );
 }
 
+function AuthenticatedTestShell({ role, children }: { role: UserRole; children: React.ReactNode }) {
+  const { signInDemo } = useAppContext();
+  const [initialized, setInitialized] = React.useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void signInDemo(role).then(() => {
+      if (active) setInitialized(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [role, signInDemo]);
+
+  if (!initialized) return <div>Signing in test session...</div>;
+  return <>{children}</>;
+}
+
 describe('SellKaro Frontend Core Journeys', () => {
-  it('renders the dual marketplace HomePage with products and online services', async () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('starts unauthenticated on HomePage (no automatic demo login) and renders Sign In & Get Started', async () => {
     renderWithProviders(<HomePage />);
-    expect(screen.getByText(/Buy with confidence/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Pre-loved products\./i).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: /^Sign In$/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: /Get Started/i }).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Aarav Mehta/i)).not.toBeInTheDocument();
+
     await waitFor(() => {
       expect(screen.getAllByText(/Apple iPhone 15 Pro/i).length).toBeGreaterThan(0);
-      expect(screen.getByText(/React \+ TypeScript Frontend Architecture/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/MacBook Pro 14" M3 Pro/i).length).toBeGreaterThan(0);
     });
   });
 
-  it('filters SearchPage across products and online services', async () => {
+  it('filters Explore Marketplace (SearchPage) and Services Marketplace', async () => {
     renderWithProviders(
       <Routes>
-        <Route path="/search" element={<SearchPage />} />
+        <Route path="/explore" element={<SearchPage />} />
       </Routes>,
-      '/search?kind=service'
+      '/explore?kind=service'
     );
     await waitFor(() => {
       expect(screen.getByText(/Figma Product Design System/i)).toBeInTheDocument();
     });
     expect(screen.queryByText(/Apple iPhone 15 Pro/i)).not.toBeInTheDocument();
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/services" element={<ServicesMarketplacePage />} />
+      </Routes>,
+      '/services'
+    );
+    await waitFor(() => {
+      expect(screen.getAllByText(/Freelance Services/i).length).toBeGreaterThan(0);
+    });
   });
 
-  it('renders ProductDetailPage with separated condition report and seller credential', async () => {
+  it('renders ProductDetailPage 6 sections with separated condition report and seller credential', async () => {
     renderWithProviders(
       <Routes>
         <Route path="/products/:id" element={<ProductDetailPage />} />
@@ -54,9 +98,10 @@ describe('SellKaro Frontend Core Journeys', () => {
       '/products/SK-P-1042'
     );
     await waitFor(() => {
-      expect(screen.getByText(/Apple iPhone 15 Pro/i)).toBeInTheDocument();
-      expect(screen.getByText(/Seller Identity Credential/i)).toBeInTheDocument();
-      expect(screen.getByText(/Open Full Report/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/Apple iPhone 15 Pro/i).length).toBeGreaterThan(0);
+      expect(screen.getByText(/Technical Specifications/i)).toBeInTheDocument();
+      expect(screen.getByText(/Seller Information/i)).toBeInTheDocument();
+      expect(screen.getByText(/Evidence & Verification/i)).toBeInTheDocument();
     });
   });
 
@@ -72,6 +117,17 @@ describe('SellKaro Frontend Core Journeys', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Pro' }));
     expect(screen.getByText(/₹54,000/)).toBeInTheDocument();
+  });
+
+  it('renders HowItWorksPage interactive 3 tracks and TrustVerificationPage visual pipeline', async () => {
+    renderWithProviders(<HowItWorksPage />);
+    expect(screen.getByRole('heading', { name: /How SellKaro Works/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Freelancers/i }));
+    expect(screen.getByText(/Publish services & portfolio/i)).toBeInTheDocument();
+
+    renderWithProviders(<TrustVerificationPage />);
+    expect(screen.getByText(/Eleven Core Trust & Verification Safeguards/i)).toBeInTheDocument();
+    expect(screen.getByText(/DEMONSTRATION DATA/i)).toBeInTheDocument();
   });
 
   it('renders QuickCheckPage and ConditionReportPage with separated evidence layers', async () => {
@@ -109,16 +165,27 @@ describe('SellKaro Frontend Core Journeys', () => {
     });
   });
 
-  it('supports BuyerDashboardPage, OrderTrackingPage delivery OTP demo, and DisputePage', async () => {
-    renderWithProviders(<BuyerDashboardPage />);
+  it('supports authenticated BuyerDashboardPage, OrderTrackingPage delivery OTP demo, and Logout redirect', async () => {
+    renderWithProviders(
+      <AuthenticatedTestShell role="buyer">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/buyer" element={<BuyerDashboardPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Routes>
+      </AuthenticatedTestShell>,
+      '/buyer'
+    );
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /Buyer Dashboard/i })).toBeInTheDocument();
     });
 
     renderWithProviders(
-      <Routes>
-        <Route path="/orders/:id" element={<OrderTrackingPage />} />
-      </Routes>,
+      <AuthenticatedTestShell role="buyer">
+        <Routes>
+          <Route path="/orders/:id" element={<OrderTrackingPage />} />
+        </Routes>
+      </AuthenticatedTestShell>,
       '/orders/SK-ORD-4401'
     );
     await waitFor(() => {
@@ -132,25 +199,100 @@ describe('SellKaro Frontend Core Journeys', () => {
       expect(screen.getByText(/Completed/i)).toBeInTheDocument();
     });
 
-    renderWithProviders(<DisputePage />);
+    renderWithProviders(
+      <AuthenticatedTestShell role="buyer">
+        <DisputePage />
+      </AuthenticatedTestShell>
+    );
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /Dispute Resolution Center/i })).toBeInTheDocument();
     });
   });
 
-  it('supports switching between product and service modes in ListingWizardPage', () => {
-    renderWithProviders(<ListingWizardPage />);
-    expect(screen.getByText(/Create Listing or Online Service/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByText(/Online Digital Service/i));
-    expect(screen.getByLabelText(/Service Title/i)).toBeInTheDocument();
+  it('supports Logout redirect from ProfilePage to Homepage', async () => {
+    renderWithProviders(
+      <AuthenticatedTestShell role="buyer">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Routes>
+      </AuthenticatedTestShell>,
+      '/profile'
+    );
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: /Logout/i }).length).toBeGreaterThan(0);
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: /Logout/i })[0]);
+    await waitFor(() => {
+      expect(screen.getAllByText(/Pre-loved products\./i).length).toBeGreaterThan(0);
+    });
   });
 
-  it('gates AdminDashboardPage for non-admin users and allows demo reviewer switch', async () => {
-    renderWithProviders(<AdminDashboardPage />);
-    expect(screen.getByText(/Reviewer Role Required/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Switch to Demo Admin Reviewer/i }));
+  it('supports 10-step product wizard when authenticated as seller', async () => {
+    renderWithProviders(
+      <AuthenticatedTestShell role="seller">
+        <ListingWizardPage />
+      </AuthenticatedTestShell>
+    );
     await waitFor(() => {
-      expect(screen.getByText(/Trust Governance & Review Queue/i)).toBeInTheDocument();
+      expect(screen.getByText(/Step 1: Basic Product Information/i)).toBeInTheDocument();
+    });
+  });
+
+  it('gates AdminDashboardPage securely and does not allow one-click UI bypass', () => {
+    renderWithProviders(<AdminDashboardPage />);
+    expect(screen.getByText(/Authorized Reviewer Access Only/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Switch to Demo Admin Reviewer/i })).not.toBeInTheDocument();
+  });
+
+  it('switches across all 4 colour themes cleanly and persists selection to localStorage', async () => {
+    renderWithProviders(<HomePage />);
+    const themeBtns = screen.getAllByRole('button', { name: /Select colour theme/i });
+    fireEvent.click(themeBtns[0]);
+    fireEvent.click(screen.getByRole('option', { name: /Premium Midnight/i }));
+    await waitFor(() => {
+      expect(document.documentElement.getAttribute('data-theme')).toBe('midnight');
+      expect(localStorage.getItem('sellkaro_theme')).toBe('midnight');
+    });
+  });
+
+  it('supports dismissible announcement bar and Quick View modal on HomePage', async () => {
+    renderWithProviders(<HomePage />);
+    const dismissBtn = screen.getByRole('button', { name: /Dismiss announcement/i });
+    fireEvent.click(dismissBtn);
+    expect(screen.queryByText(/Verify product evidence & seller credentials/i)).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: /Quick View/i }).length).toBeGreaterThan(0);
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: /Quick View/i })[0]);
+    expect(screen.getByText(/Quick View — Device & Evidence/i)).toBeInTheDocument();
+  });
+
+  it('supports role-first registration (Buyer, Seller, Freelancer only) and OTP step', async () => {
+    renderWithProviders(
+      <Routes>
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+      </Routes>,
+      '/register'
+    );
+    expect(screen.getByText(/Choose Your Marketplace Role/i)).toBeInTheDocument();
+    expect(screen.queryByText(/^Admin$/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText(/Freelancer Account/i));
+    fireEvent.click(screen.getByRole('button', { name: /Continue as Freelancer/i }));
+
+    fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'Rohan Test' } });
+    fireEvent.change(screen.getByLabelText(/Email Address/i), { target: { value: 'rohan@test.in' } });
+    fireEvent.change(screen.getByLabelText(/10-Digit Mobile Number/i), { target: { value: '9876543210' } });
+    fireEvent.change(screen.getByPlaceholderText(/Create a strong password/i), { target: { value: 'Password123!' } });
+    fireEvent.change(screen.getByLabelText(/Confirm Password/i), { target: { value: 'Password123!' } });
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: /Send Mobile Verification OTP/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Verify Mobile OTP/i)).toBeInTheDocument();
     });
   });
 });

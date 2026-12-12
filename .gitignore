@@ -1,0 +1,22 @@
+# Dependencies & environments
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Secrets & local environment files (keep .env.example committed, never .env)
+.env
+.env.*
+!.env.example
+
+# Local runtime state & uploads
+backend/data/
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Build & test artifacts
+dist/
+coverage/
+*.log
+.DS_Store
+Thumbs.db

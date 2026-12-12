@@ -6,6 +6,10 @@ import {
   ShoppingBag,
   AlertTriangle,
   Gavel,
+  UserCircle2,
+  Heart,
+  Briefcase,
+  Search,
 } from 'lucide-react';
 import { UserRole } from '../../types/auth';
 
@@ -13,21 +17,32 @@ export function AccountNav({ role }: { role: UserRole }) {
   const links =
     role === 'seller'
       ? [
-          { to: '/seller', label: 'Seller & Service Hub', icon: LayoutDashboard },
-          { to: '/seller/new', label: 'Create Listing / Service', icon: PlusCircle },
-          { to: '/quickcheck/SK-P-1042', label: 'QuickCheck Status', icon: ShieldCheck },
+          { to: '/seller', label: 'Seller Dashboard', icon: LayoutDashboard },
+          { to: '/sell', label: 'Add Product', icon: PlusCircle },
+          { to: '/quickcheck/SK-P-1042', label: 'AI QuickCheck', icon: ShieldCheck },
+          { to: '/profile', label: 'Profile & KYC', icon: UserCircle2 },
+          { to: '/disputes', label: 'Disputes', icon: AlertTriangle },
+        ]
+      : role === 'freelancer'
+      ? [
+          { to: '/freelancer', label: 'Freelancer Dashboard', icon: LayoutDashboard },
+          { to: '/services', label: 'Explore Services', icon: Briefcase },
+          { to: '/profile', label: 'Profile & Verification', icon: UserCircle2 },
           { to: '/disputes', label: 'Disputes', icon: AlertTriangle },
         ]
       : role === 'admin'
       ? [
-          { to: '/admin', label: 'Reviewer Queue', icon: Gavel },
+          { to: '/admin', label: 'Admin Queue', icon: Gavel },
           { to: '/disputes', label: 'Dispute Cases', icon: AlertTriangle },
           { to: '/verify/SK-R-9042', label: 'Hash Verifier', icon: ShieldCheck },
+          { to: '/profile', label: 'Reviewer Profile', icon: UserCircle2 },
         ]
       : [
           { to: '/buyer', label: 'Buyer Dashboard', icon: LayoutDashboard },
-          { to: '/checkout', label: 'Checkout Bag', icon: ShoppingBag },
-          { to: '/orders/SK-ORD-4401', label: 'Order Tracking', icon: ShieldCheck },
+          { to: '/explore', label: 'Explore Marketplace', icon: Search },
+          { to: '/wishlist', label: 'Wishlist', icon: Heart },
+          { to: '/cart', label: 'Cart & Checkout', icon: ShoppingBag },
+          { to: '/profile', label: 'Profile & Verification', icon: UserCircle2 },
           { to: '/disputes', label: 'Disputes', icon: AlertTriangle },
         ];
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ShieldCheck, UploadCloud } from 'lucide-react';
 import { BuyerLayout } from '../layouts/BuyerLayout';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
@@ -8,6 +8,7 @@ import { Input, Select, TextArea } from '../components/ui/Input';
 import { TrustNoticeBanner } from '../features/trust/TrustNoticeBanner';
 import { useAppContext } from '../app/providers';
 import { formatDateTime, formatShortHash } from '../lib/formatters';
+import { listingService } from '../services/listingService';
 import { orderService } from '../services/orderService';
 import { DisputeRecord, Order } from '../types/order';
 
@@ -21,12 +22,29 @@ export function DisputePage() {
   const [reason, setReason] = useState('Condition mismatch vs. report');
   const [explanation, setExplanation] = useState('');
   const [evidenceNote, setEvidenceNote] = useState('unboxing-photo-01.jpg (Demo)');
+  const [uploadedEvidenceUrls, setUploadedEvidenceUrls] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState('');
 
   useEffect(() => {
     void orderService.getOrders().then(setOrders);
     void orderService.getDisputes().then(setDisputes);
   }, []);
+
+  const handleEvidenceUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    setUploading(true);
+    try {
+      const uploaded = await listingService.uploadEvidenceFiles(files.slice(0, 4));
+      setUploadedEvidenceUrls((prev) => [...prev, ...uploaded.map((u) => u.url)]);
+      pushToast({ tone: 'trust', title: `${uploaded.length} dispute evidence photo(s) uploaded` });
+    } catch (error: any) {
+      pushToast({ tone: 'warn', title: 'Upload fallback', description: error?.message });
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,6 +54,11 @@ export function DisputePage() {
     }
     setErr('');
     const targetOrder = orders.find((o) => o.orderId === selectedOrderId) ?? orders[0];
+    const items =
+      uploadedEvidenceUrls.length > 0
+        ? uploadedEvidenceUrls
+        : [evidenceNote || 'evidence-upload.jpg (Demo)'];
+
     const record: DisputeRecord = {
       disputeId: `SK-DSP-${Math.floor(400 + Math.random() * 500)}`,
       orderId: targetOrder?.orderId ?? selectedOrderId,
@@ -45,7 +68,7 @@ export function DisputePage() {
       openedBy: `${user?.name ?? 'Buyer'} (${user?.handle ?? '@demo'})`,
       reason,
       explanation,
-      evidenceItems: [evidenceNote || 'evidence-upload.jpg (Demo)'],
+      evidenceItems: items,
       status: 'Open — Awaiting Reviewer',
       reviewerNote: 'Queued for human review. AI and blockchain do not auto-decide disputes.',
       disputeHash: `0x${Math.random().toString(16).slice(2, 18)}demo`,
@@ -56,10 +79,11 @@ export function DisputePage() {
     await orderService.submitDispute(record);
     setDisputes(await orderService.getDisputes());
     setExplanation('');
+    setUploadedEvidenceUrls([]);
     pushToast({
       tone: 'trust',
       title: `Dispute ${record.disputeId} opened`,
-      description: 'Assigned to human reviewer queue (Demo).',
+      description: 'Assigned to human reviewer queue.',
     });
   };
 
@@ -114,8 +138,22 @@ export function DisputePage() {
             error={err}
           />
 
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-[var(--sk-radius-lg)] border border-dashed border-[var(--sk-border-strong)] bg-[var(--sk-bg-canvas)] px-4 py-4 text-center text-xs hover:bg-[var(--sk-bg-subtle)]">
+            <UploadCloud className="h-5 w-5 text-[var(--sk-text-brand)]" />
+            <span className="mt-1 font-semibold">
+              {uploading ? 'Uploading dispute photos...' : 'Upload unboxing / evidence photos'}
+            </span>
+            <input
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => void handleEvidenceUpload(e)}
+              className="hidden"
+            />
+          </label>
+
           <Input
-            label="Supporting Evidence Reference (Demo)"
+            label="Supporting Evidence Reference"
             value={evidenceNote}
             onChange={(e) => setEvidenceNote(e.target.value)}
           />
@@ -140,7 +178,9 @@ export function DisputePage() {
                 <span className="font-mono text-xs text-[var(--sk-text-muted)]">
                   {d.disputeId} · Order {d.orderId} · {formatDateTime(d.createdAt)}
                 </span>
-                <Badge tone={d.status.startsWith('Resolved') ? 'trust' : 'warn'}>{d.status}</Badge>
+                <Badge tone={d.status.startsWith('Resolved') || d.status.startsWith('RESOLVED') ? 'trust' : 'warn'}>
+                  {d.status}
+                </Badge>
               </div>
               <h3 className="mt-2 font-display text-base font-semibold">{d.listingTitle}</h3>
               <p className="mt-1 text-xs font-medium text-[var(--sk-text-primary)]">{d.reason}</p>

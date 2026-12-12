@@ -48,36 +48,63 @@ enum MilestoneStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  phone        String?
-  role         UserRole @default(USER)
-  isActive     Boolean  @default(true)
+  id                   String   @id @default(cuid())
+  name                 String
+  email                String   @unique
+  passwordHash         String
+  phone                String?
+  role                 UserRole @default(USER)
+  accountTrack         String   @default("BUYER")
+  handle               String?
+  city                 String?  @default("Bengaluru")
+  bio                  String?
+  mobileVerified       Boolean  @default(false)
+  emailVerified        Boolean  @default(false)
+  kycStatus            String   @default("NOT_SUBMITTED")
+  kycDocRef            String?
+  credentialId         String?  @unique
+  credentialStatus     String   @default("UNVERIFIED")
+  credentialCommitment String?
+  credentialTxHash     String?
+  specialties          Json?
+  isActive             Boolean  @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   listings           Listing[]
   freelancerServices FreelancerService[]
+  conditionReports   ConditionReport[]
+  addresses          Address[]
+  wishlistItems      WishlistItem[]
+  buyerOrders        Order[]             @relation("BuyerOrders")
+  sellerOrders       Order[]             @relation("SellerOrders")
+  disputesOpened     Dispute[]
 }
 
 model Listing {
-  id          String        @id @default(cuid())
-  title       String
-  description String
-  price       Decimal       @db.Decimal(12, 2)
-  type        ListingType
-  status      ListingStatus @default(DRAFT)
+  id              String            @id @default(cuid())
+  title           String
+  description     String
+  price           Decimal           @db.Decimal(12, 2)
+  type            ListingType
+  status          ListingStatus     @default(DRAFT)
 
-  category String?
-  location String?
-  images   Json?
+  category        String?
+  location        String?
+  images          Json?
 
-  condition ProductCondition?
-  brand     String?
-  model     String?
+  condition       ProductCondition?
+  brand           String?
+  model           String?
+  variant         String?
+  batteryHealth   String?
+  knownDefects    Json?
+  accessories     Json?
+  specs           Json?
+  sellerChecklist Json?
+  flagged         Boolean           @default(false)
+  flagReason      String?
 
   ownerId String
   owner   User   @relation(fields: [ownerId], references: [id], onDelete: Restrict)
@@ -85,9 +112,148 @@ model Listing {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  conditionReports ConditionReport[]
+  wishlistItems    WishlistItem[]
+  orders           Order[]
+
   @@index([ownerId])
   @@index([type, status])
   @@index([createdAt])
+}
+
+model ConditionReport {
+  id                     String   @id @default(cuid())
+  reportCode             String   @unique
+  version                String   @default("v1.0")
+  listingId              String
+  listing                Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  sellerId               String
+  seller                 User     @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  sellerCredentialId     String
+  issuer                 String   @default("SellKaro Verification Service")
+  status                 String   @default("HUMAN_REVIEW")
+  evidencePhotos         Json
+  sellerDeclared         Json
+  sellerTested           Json
+  aiObservation          Json
+  professionalInspection Json
+  unverifiedItems        Json
+  reportHash             String
+  txHash                 String?
+  contractAddress        String?
+  network                String?  @default("hardhat-localhost")
+  anchoredAt             DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([listingId])
+  @@index([reportCode])
+}
+
+model Address {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label         String
+  recipientName String
+  line1         String
+  city          String
+  state         String
+  pinCode       String
+  lat           Float
+  lng           Float
+  serviceable   Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, listingId])
+}
+
+model Order {
+  id                     String   @id @default(cuid())
+  orderCode              String   @unique
+  kind                   String   @default("PRODUCT")
+  listingId              String
+  listing                Listing  @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  listingTitle           String
+  packageName            String?
+  buyerId                String
+  buyer                  User     @relation("BuyerOrders", fields: [buyerId], references: [id], onDelete: Restrict)
+  sellerId               String
+  seller                 User     @relation("SellerOrders", fields: [sellerId], references: [id], onDelete: Restrict)
+  sellerName             String
+  amount                 Decimal  @db.Decimal(12, 2)
+  status                 String   @default("PLACED")
+  deliveryAddress        Json?
+  deliveryOtpDemo        String?
+  deliveryConfirmed      Boolean  @default(false)
+  reportId               String?
+  milestones             Json
+  txHash                 String?
+  contractAddress        String?
+  inspectionWindowEndsAt DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  disputes Dispute[]
+
+  @@index([buyerId])
+  @@index([sellerId])
+}
+
+model Dispute {
+  id               String   @id @default(cuid())
+  disputeCode      String   @unique
+  orderId          String
+  order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  listingId        String
+  listingTitle     String
+  reportId         String?
+  openedById       String
+  openedBy         User     @relation(fields: [openedById], references: [id], onDelete: Restrict)
+  openedByName     String
+  reason           String
+  explanation      String
+  evidenceItems    Json
+  status           String   @default("OPEN")
+  reviewerNote     String?
+  resolvedById     String?
+  disputeHash      String
+  txHash           String?
+  resolutionTxHash String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([status])
+}
+
+model AdminFlag {
+  id          String   @id @default(cuid())
+  targetType  String
+  targetId    String
+  title       String
+  reason      String
+  severity    String   @default("Medium")
+  status      String   @default("Pending Human Review")
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model FreelancerService {

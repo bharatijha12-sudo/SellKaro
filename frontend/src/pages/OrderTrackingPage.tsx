@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CheckCircle2, Clock, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, Clock, ShieldCheck, AlertTriangle, Truck } from 'lucide-react';
 import { BuyerLayout } from '../layouts/BuyerLayout';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
@@ -12,9 +12,27 @@ import { formatDateTime, formatInr } from '../lib/formatters';
 import { orderService } from '../services/orderService';
 import { Order } from '../types/order';
 
+const ORDER_STAGES = [
+  { key: 'PLACED', label: 'Placed' },
+  { key: 'SELLER_CONFIRMED', label: 'Seller Confirmed' },
+  { key: 'IN_TRANSIT', label: 'In Progress' },
+  { key: 'DELIVERED', label: 'Delivered / Submitted' },
+  { key: 'COMPLETED', label: 'Completed' },
+];
+
+function getStageIndex(status: string, confirmed: boolean): number {
+  const s = status.toUpperCase();
+  if (confirmed || s === 'COMPLETED') return 4;
+  if (s === 'DISPUTED') return 3;
+  if (s.includes('DELIVER') || s.includes('SUBMITTED')) return 3;
+  if (s.includes('TRANSIT') || s.includes('PROGRESS')) return 2;
+  if (s.includes('CONFIRM')) return 1;
+  return 0;
+}
+
 export function OrderTrackingPage() {
   const { id } = useParams<{ id: string }>();
-  const { pushToast } = useAppContext();
+  const { user, pushToast } = useAppContext();
   const [order, setOrder] = useState<Order | null>(null);
   const [otpInput, setOtpInput] = useState('');
   const [otpError, setOtpError] = useState('');
@@ -35,6 +53,9 @@ export function OrderTrackingPage() {
     );
   }
 
+  const stageIdx = getStageIndex(order.status, order.deliveryConfirmedDemo);
+  const isDisputed = String(order.status).toUpperCase() === 'DISPUTED';
+
   const handleOtpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await orderService.confirmDeliveryOtpDemo(order.orderId, otpInput);
@@ -51,6 +72,7 @@ export function OrderTrackingPage() {
     <BuyerLayout>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-8">
+          {/* Status Progress Bar Card */}
           <div className="rounded-[var(--sk-radius-xl)] border border-[var(--sk-border-subtle)] bg-[var(--sk-bg-surface)] p-6 shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -59,12 +81,46 @@ export function OrderTrackingPage() {
                 </span>
                 <h1 className="mt-1 font-display text-2xl font-bold">{order.listingTitle}</h1>
               </div>
-              <Badge tone={order.status === 'Completed' ? 'trust' : 'brand'}>
-                {order.status}
+              <Badge
+                tone={
+                  order.status === 'Completed'
+                    ? 'trust'
+                    : isDisputed
+                    ? 'danger'
+                    : 'brand'
+                }
+              >
+                {isDisputed ? 'Disputed' : order.status}
               </Badge>
             </div>
 
-            <div className="mt-6 space-y-4">
+            {/* Horizontal 5-stage visual progress */}
+            <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
+              {ORDER_STAGES.map((st, idx) => {
+                const done = idx <= stageIdx;
+                const lastDisputed = isDisputed && idx === 4;
+                return (
+                  <div
+                    key={st.key}
+                    className={`rounded-[var(--sk-radius-md)] border p-2.5 text-xs ${
+                      lastDisputed
+                        ? 'border-[var(--sk-danger)]/40 bg-[var(--sk-danger-soft)] text-[var(--sk-danger)]'
+                        : done
+                        ? 'border-[var(--sk-trust)]/35 bg-[var(--sk-trust-soft)] text-[var(--sk-trust)]'
+                        : 'border-[var(--sk-border-subtle)] bg-[var(--sk-bg-canvas)] text-[var(--sk-text-muted)]'
+                    }`}
+                  >
+                    <span className="block font-mono text-[10px] font-bold">0{idx + 1}</span>
+                    <span className="mt-0.5 block font-semibold">
+                      {lastDisputed ? 'Disputed' : st.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Event Milestone Timeline */}
+            <div className="mt-6 space-y-3">
               {order.milestones.map((m) => (
                 <div
                   key={m.id}
@@ -93,23 +149,44 @@ export function OrderTrackingPage() {
             kind="trust"
             customText={`Post-delivery 48-hour inspection window ends ${formatDateTime(
               order.inspectionWindowEndsAt
-            )}. If the item or service deliverable materially differs from the listing/report, raise an evidence-backed dispute.`}
+            )}. If the item or service deliverable materially differs from the baseline report, raise an evidence-backed dispute.`}
           />
         </div>
 
+        {/* Right Summary, Buyer/Seller Info, OTP & Dispute */}
         <div className="space-y-5 lg:col-span-4">
-          <div className="rounded-[var(--sk-radius-xl)] border border-[var(--sk-border-subtle)] bg-[var(--sk-bg-surface)] p-6 shadow-card">
-            <h2 className="font-display text-base font-semibold">Order Summary</h2>
-            <p className="mt-2 font-display text-2xl font-bold tabular-nums">
+          <div className="rounded-[var(--sk-radius-xl)] border border-[var(--sk-border-subtle)] bg-[var(--sk-bg-surface)] p-6 shadow-card space-y-3">
+            <h2 className="flex items-center gap-1.5 font-display text-base font-semibold">
+              <Truck className="h-4 w-4 text-[var(--sk-text-brand)]" />
+              Order &amp; Participant Details
+            </h2>
+            <p className="font-display text-2xl font-bold tabular-nums">
               {formatInr(order.amountInr)}
             </p>
-            <p className="mt-1 text-xs text-[var(--sk-text-secondary)]">
-              Seller/Freelancer: {order.sellerName}
-            </p>
+            <dl className="space-y-1.5 text-xs text-[var(--sk-text-secondary)]">
+              <div className="flex justify-between">
+                <dt className="text-[var(--sk-text-muted)]">Buyer</dt>
+                <dd className="font-medium text-[var(--sk-text-primary)]">{user?.name || order.buyerId}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-[var(--sk-text-muted)]">Seller / Freelancer</dt>
+                <dd className="font-medium text-[var(--sk-text-primary)]">{order.sellerName}</dd>
+              </div>
+            </dl>
+            {order.deliveryAddress && (
+              <p className="rounded bg-[var(--sk-bg-canvas)] p-2.5 text-[11px] text-[var(--sk-text-secondary)]">
+                Delivery: {order.deliveryAddress.line1}, {order.deliveryAddress.city} ({order.deliveryAddress.pinCode})
+              </p>
+            )}
+            {order.txHash && (
+              <p className="font-mono text-[11px] text-[var(--sk-text-muted)] break-all">
+                TransactionRegistry Tx: {order.txHash}
+              </p>
+            )}
             {order.reportId && (
               <Link
                 to={`/reports/${order.reportId}`}
-                className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--sk-text-brand)] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--sk-text-brand)] hover:underline"
               >
                 <ShieldCheck className="h-3.5 w-3.5 text-[var(--sk-trust)]" />
                 Inspect Condition Report ({order.reportId})

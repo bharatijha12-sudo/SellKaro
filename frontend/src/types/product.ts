@@ -5,11 +5,24 @@ export type ProductCondition = 'Like New' | 'Very Good' | 'Good' | 'Fair';
 export type ProductCategory =
   | 'Smartphones'
   | 'Laptops'
-  | 'Audio & Studio'
+  | 'Tablets'
+  | 'Smartwatches'
+  | 'Earbuds and headphones'
   | 'Cameras'
-  | 'Tablets';
+  | 'Gaming consoles'
+  | 'Speakers'
+  | 'Monitors'
+  | 'Computer accessories';
 
 export type ServiceCategory =
+  | 'Web development'
+  | 'Graphic design'
+  | 'UI/UX design'
+  | 'Video editing'
+  | 'Content writing'
+  | 'Digital marketing'
+  | 'Programming'
+  | 'Other services'
   | 'Frontend & Web'
   | 'UI/UX Design'
   | 'Smart Contracts & Audit'
@@ -30,12 +43,14 @@ export interface ProductListing {
   id: string;
   kind: 'product';
   title: string;
+  description?: string;
   brand: string;
   model: string;
   variant: string;
-  category: ProductCategory;
+  category: ProductCategory | string;
   priceInr: number;
   condition: ProductCondition;
+  batteryHealth?: string;
   location: string;
   images: string[];
   knownDefects: string[];
@@ -47,6 +62,8 @@ export interface ProductListing {
   sellerCredentialStatus: 'Active' | 'Pending' | 'Revoked' | 'Unverified';
   reportId: string | null;
   reportStatus: 'Active' | 'Human Review' | 'Superseded' | 'Revoked' | 'Unavailable';
+  flagged?: boolean;
+  flagReason?: string | null;
   createdAt: string;
   isDemo: boolean;
 }

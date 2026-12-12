@@ -13,6 +13,7 @@ import { TRUST_NOTICES } from '../config/constants';
 import { formatInr } from '../lib/formatters';
 import { isValidPinCode } from '../lib/validators';
 import { orderService } from '../services/orderService';
+import { isLiveApiConfigured } from '../services/apiClient';
 import { Order } from '../types/order';
 
 export function CheckoutPage() {
@@ -31,14 +32,12 @@ export function CheckoutPage() {
 
   const subtotal = cart.reduce((sum, item) => sum + item.priceInr, 0);
 
-  const handleVerifyPin = () => {
+  const handleVerifyPin = async () => {
     if (!isValidPinCode(newPin)) {
       setPinCheckMsg('Invalid 6-digit Indian PIN code.');
       return;
     }
-    const addrId = `addr-${Date.now()}`;
-    addAddress({
-      id: addrId,
+    const payload = {
       label: `${newCity} (${newPin})`,
       recipientName: user?.name ?? 'Demo Buyer',
       line1: newLine1,
@@ -47,10 +46,21 @@ export function CheckoutPage() {
       pinCode: newPin,
       lat: coords.lat,
       lng: coords.lng,
-      serviceable: true,
-    });
-    setSelectedAddressId(addrId);
-    setPinCheckMsg(`PIN ${newPin} is serviceable for handover demo.`);
+    };
+
+    try {
+      const saved = isLiveApiConfigured()
+        ? await orderService.saveAddress(payload)
+        : { ...payload, id: `addr-${Date.now()}`, serviceable: true };
+      addAddress(saved);
+      setSelectedAddressId(saved.id);
+      setPinCheckMsg(`PIN ${newPin} saved and serviceable for OTP handover.`);
+    } catch {
+      const fallback = { ...payload, id: `addr-${Date.now()}`, serviceable: true };
+      addAddress(fallback);
+      setSelectedAddressId(fallback.id);
+      setPinCheckMsg(`PIN ${newPin} is serviceable for handover demo.`);
+    }
   };
 
   const handlePlaceDemoOrder = async (e: React.FormEvent) => {
@@ -60,83 +70,86 @@ export function CheckoutPage() {
       pushToast({
         tone: 'warn',
         title: 'Confirm delivery address consistency',
-        description: 'Check the confirmation box before placing a physical product demo order.',
+        description: 'Check the confirmation box before placing a physical product order.',
       });
       return;
     }
 
     setPlacing(true);
-    const first = cart[0];
-    const addr = addresses.find((a) => a.id === selectedAddressId) ?? addresses[0];
-    const newOrder: Order = {
-      orderId: `SK-ORD-${Math.floor(4500 + Math.random() * 4000)}`,
-      kind: first.kind,
-      listingId: first.listingId,
-      listingTitle:
-        cart.length > 1 ? `${first.title} (+${cart.length - 1} more)` : first.title,
-      packageName: first.packageName,
-      buyerId: user?.id ?? 'usr-buyer-01',
-      sellerId: first.sellerId,
-      sellerName: first.sellerName,
-      amountInr: subtotal,
-      status: 'Placed (Demo)',
-      createdAt: new Date().toISOString(),
-      inspectionWindowEndsAt: new Date(Date.now() + 48 * 3600_000).toISOString(),
-      deliveryAddress: first.kind === 'product' ? addr : undefined,
-      deliveryOtpDemo: first.kind === 'product' ? '4829' : undefined,
-      deliveryConfirmedDemo: false,
-      reportId: first.reportId,
-      milestones: [
-        {
-          id: 'm1',
-          title: 'Demo Order Placed (Sandbox Payment)',
-          timestamp: 'Just now',
-          registryEvent: 'TransactionRegistry::ORDER_CREATED',
-          completed: true,
-        },
-        {
-          id: 'm2',
-          title:
-            first.kind === 'product'
-              ? 'Seller Dispatch & Delivery OTP (4829)'
-              : 'Freelancer Milestone Kickoff',
-          timestamp: 'Pending',
-          registryEvent: 'TransactionRegistry::AWAITING_CONFIRMATION',
-          completed: false,
-        },
-      ],
-      isDemo: true,
-    };
+    try {
+      const first = cart[0];
+      const addr = addresses.find((a) => a.id === selectedAddressId) ?? addresses[0];
+      const fallbackOrder: Order = {
+        orderId: `SK-ORD-${Math.floor(4500 + Math.random() * 4000)}`,
+        kind: first.kind,
+        listingId: first.listingId,
+        listingTitle:
+          cart.length > 1 ? `${first.title} (+${cart.length - 1} more)` : first.title,
+        packageName: first.packageName,
+        buyerId: user?.id ?? 'usr-buyer-01',
+        sellerId: first.sellerId,
+        sellerName: first.sellerName,
+        amountInr: subtotal,
+        status: 'Placed (Demo)',
+        createdAt: new Date().toISOString(),
+        inspectionWindowEndsAt: new Date(Date.now() + 48 * 3600_000).toISOString(),
+        deliveryAddress: first.kind === 'product' ? addr : undefined,
+        deliveryOtpDemo: first.kind === 'product' ? '4829' : undefined,
+        deliveryConfirmedDemo: false,
+        reportId: first.reportId,
+        milestones: [
+          {
+            id: 'm1',
+            title: 'Demo Order Placed (Sandbox Payment)',
+            timestamp: 'Just now',
+            registryEvent: 'TransactionRegistry::ORDER_CREATED',
+            completed: true,
+          },
+          {
+            id: 'm2',
+            title:
+              first.kind === 'product'
+                ? 'Seller Dispatch & Delivery OTP (4829)'
+                : 'Milestone Kickoff',
+            timestamp: 'Pending',
+            registryEvent: 'TransactionRegistry::AWAITING_CONFIRMATION',
+            completed: false,
+          },
+        ],
+        isDemo: true,
+      };
 
-    await orderService.placeDemoOrder(newOrder);
-    clearCart();
-    setPlacing(false);
-    pushToast({
-      tone: 'trust',
-      title: `Demo order ${newOrder.orderId} created`,
-      description: 'Sandbox simulation only — no real payment processed.',
-    });
-    navigate(`/orders/${newOrder.orderId}`);
+      const created = await orderService.placeDemoOrder(fallbackOrder);
+      clearCart();
+      pushToast({
+        tone: 'trust',
+        title: `Order ${created.orderId} created`,
+        description: 'Sandbox checkout recorded — track dispatch & Delivery OTP below.',
+      });
+      navigate(`/orders/${created.orderId}`);
+    } finally {
+      setPlacing(false);
+    }
   };
 
   return (
     <BuyerLayout>
       <div className="mb-6">
         <Badge tone="neutral">DEMO / SANDBOX CHECKOUT</Badge>
-        <h1 className="mt-2 font-display text-2xl font-bold">Checkout &amp; Delivery Pin</h1>
+        <h1 className="mt-2 font-display text-2xl font-bold">Checkout &amp; Delivery Address</h1>
         <p className="mt-1 text-sm text-[var(--sk-text-secondary)]">
-          Simulated checkout for physical products and online service milestones. No card numbers or
-          real funds are collected.
+          Simulated checkout for inspected electronics. No real card numbers or fiat funds are
+          collected.
         </p>
       </div>
 
       {cart.length === 0 ? (
         <EmptyState
           title="Your checkout bag is empty"
-          description="Add a verified product or online service package to test the checkout and milestone tracking flow."
+          description="Add an inspected device to test checkout, delivery OTP, and milestone tracking."
           action={
-            <Link to="/search">
-              <Button>Browse Listings</Button>
+            <Link to="/search?kind=product">
+              <Button>Browse Electronics</Button>
             </Link>
           }
         />
@@ -155,8 +168,8 @@ export function CheckoutPage() {
                     />
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        <Badge tone={item.kind === 'product' ? 'neutral' : 'dark'}>
-                          {item.kind === 'product' ? 'Product' : 'Service Milestone'}
+                        <Badge tone="neutral">
+                          {item.kind === 'product' ? 'Electronics' : 'Service Milestone'}
                         </Badge>
                         {item.packageName && (
                           <span className="text-xs text-[var(--sk-text-secondary)]">
@@ -166,7 +179,7 @@ export function CheckoutPage() {
                       </div>
                       <p className="mt-1 text-sm font-semibold">{item.title}</p>
                       <p className="text-xs text-[var(--sk-text-muted)]">
-                        Seller/Freelancer: {item.sellerName}
+                        Seller: {item.sellerName}
                       </p>
                     </div>
                     <div className="text-right">
@@ -195,6 +208,28 @@ export function CheckoutPage() {
                   </h2>
                 </div>
 
+                {addresses.length > 0 && (
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {addresses.slice(0, 4).map((addr) => (
+                      <button
+                        key={addr.id}
+                        type="button"
+                        onClick={() => setSelectedAddressId(addr.id)}
+                        className={`rounded-[var(--sk-radius-md)] border p-3 text-left text-xs ${
+                          selectedAddressId === addr.id
+                            ? 'border-[var(--sk-bg-brand)] bg-[var(--sk-bg-brand-soft)]'
+                            : 'border-[var(--sk-border-subtle)] bg-[var(--sk-bg-canvas)]'
+                        }`}
+                      >
+                        <p className="font-semibold">{addr.label}</p>
+                        <p className="mt-0.5 text-[11px] text-[var(--sk-text-secondary)]">
+                          {addr.line1}, {addr.city} {addr.pinCode}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Input
                     label="Street Address"
@@ -210,11 +245,11 @@ export function CheckoutPage() {
                       label="6-Digit PIN Code"
                       value={newPin}
                       onChange={(e) => setNewPin(e.target.value)}
-                      helper={pinCheckMsg ?? 'Check PIN serviceability before confirming'}
+                      helper={pinCheckMsg ?? 'Check PIN serviceability & save address'}
                     />
                   </div>
-                  <Button type="button" variant="secondary" onClick={handleVerifyPin}>
-                    Check PIN &amp; Save
+                  <Button type="button" variant="secondary" onClick={() => void handleVerifyPin()}>
+                    Save &amp; Verify PIN
                   </Button>
                 </div>
 
@@ -257,7 +292,7 @@ export function CheckoutPage() {
 
               <div className="mt-4 rounded-[var(--sk-radius-md)] bg-[var(--sk-bg-subtle)] p-3 text-xs text-[var(--sk-text-secondary)]">
                 <ShieldCheck className="mb-1 inline h-4 w-4 text-[var(--sk-trust)]" /> Sandbox payment
-                simulation only. Post-delivery 48-hour inspection window applies in the demo policy.
+                simulation only. Post-delivery 48-hour inspection window applies.
               </div>
 
               <Button type="submit" fullWidth size="lg" className="mt-5" loading={placing}>

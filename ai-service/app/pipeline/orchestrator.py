@@ -31,8 +31,26 @@ CATEGORY_UNVERIFIED_ITEMS: dict[str, list[str]] = {
     "Laptops": [
         "Sustained thermal throttling, SSD bad sectors, and internal fan bearing wear under load",
     ],
+    "Smartwatches": [
+        "Optical heart-rate sensor accuracy and IP water-resistance gasket integrity",
+    ],
+    "Earbuds and headphones": [
+        "Driver frequency-response matching and internal lithium cell degradation",
+    ],
     "Cameras": [
         "Exact firmware shutter actuation count and sensor hot-pixel calibration",
+    ],
+    "Gaming consoles": [
+        "Online account/hardware ban status and sustained GPU thermal paste performance",
+    ],
+    "Speakers": [
+        "Acoustic distortion at high SPL and internal crossover capacitor health",
+    ],
+    "Monitors": [
+        "Full-screen color uniformity, backlight bleed in dark room, and sustained refresh stability",
+    ],
+    "Computer accessories": [
+        "Switch actuation lifecycle wear and firmware/macro memory reliability",
     ],
     "Audio & Studio": [
         "Driver frequency-response matching and internal lithium cell degradation",

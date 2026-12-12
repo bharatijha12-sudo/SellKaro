@@ -1,11 +1,11 @@
 const express = require("express");
-const { checkDatabaseHealth } = require("../config/database");
+const { checkDatabaseHealth, getDatabaseMode } = require("../config/database");
 
 const router = express.Router();
 
 router.get("/", async (req, res) => {
   try {
-    await checkDatabaseHealth();
+    const dbStatus = await checkDatabaseHealth();
 
     return res.status(200).json({
       success: true,
@@ -13,6 +13,7 @@ router.get("/", async (req, res) => {
       data: {
         server: "ok",
         database: "connected",
+        databaseMode: dbStatus.mode || getDatabaseMode(),
         timestamp: new Date().toISOString(),
       },
     });

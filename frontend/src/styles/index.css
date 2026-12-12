@@ -12,10 +12,32 @@
     background-color: var(--sk-bg-canvas);
     color: var(--sk-text-primary);
     scroll-behavior: smooth;
+    transition: background-color 220ms var(--sk-ease-out), color 220ms var(--sk-ease-out);
   }
 
-  h1, h2, h3, .font-display {
-    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  body,
+  header,
+  footer,
+  main,
+  section,
+  article,
+  aside {
+    transition: background-color 220ms var(--sk-ease-out), border-color 220ms var(--sk-ease-out), color 180ms var(--sk-ease-out);
+  }
+
+  input,
+  select,
+  textarea {
+    background-color: var(--sk-bg-surface);
+    color: var(--sk-text-primary);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Manrope', 'Inter', sans-serif;
+  }
+
+  .font-editorial {
+    font-family: 'Playfair Display', Georgia, serif;
   }
 
   .tabular-nums {
@@ -33,7 +55,7 @@
 }
 
 .sk-pedestal-card {
-  transform: rotateY(-4deg) rotateX(2deg);
+  transform: rotateY(-3deg) rotateX(1.5deg);
   transition: transform 320ms var(--sk-ease-out), box-shadow 320ms var(--sk-ease-out);
   box-shadow: var(--sk-shadow-pedestal);
 }
@@ -43,6 +65,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  header,
+  footer,
+  main,
+  section,
+  article,
+  aside {
+    transition: none;
+  }
   .sk-pedestal-card {
     transform: none;
     transition: none;

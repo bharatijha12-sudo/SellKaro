@@ -16,9 +16,15 @@ class CamelModel(BaseModel):
 ProductCategory = Literal[
     "Smartphones",
     "Laptops",
-    "Audio & Studio",
-    "Cameras",
     "Tablets",
+    "Smartwatches",
+    "Earbuds and headphones",
+    "Cameras",
+    "Gaming consoles",
+    "Speakers",
+    "Monitors",
+    "Computer accessories",
+    "Audio & Studio",
 ]
 
 ProductCondition = Literal["Like New", "Very Good", "Good", "Fair"]

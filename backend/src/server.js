@@ -1,6 +1,7 @@
 const env = require("./config/env");
 const app = require("./app");
-const { connectDatabase, disconnectDatabase } = require("./config/database");
+const { connectDatabase, disconnectDatabase, getDatabaseMode } = require("./config/database");
+const { seedDemoDataIfEmpty } = require("./data/seed");
 
 let server;
 
@@ -9,7 +10,12 @@ async function startServer() {
     console.log(`Environment loaded (${env.nodeEnv})`);
 
     await connectDatabase();
-    console.log("Database connection successful");
+    console.log(`Database connection successful (mode: ${getDatabaseMode()})`);
+
+    const seedResult = await seedDemoDataIfEmpty();
+    if (seedResult.seeded) {
+      console.log("Seeded initial SellKaro demo electronics, users, reports, and orders.");
+    }
 
     server = app.listen(env.port, () => {
       console.log(`Express server listening on port ${env.port}`);

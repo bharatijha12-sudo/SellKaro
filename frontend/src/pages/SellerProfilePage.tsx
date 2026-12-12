@@ -9,28 +9,42 @@ import { ErrorState } from '../components/feedback/ErrorState';
 import { TrustNoticeBanner } from '../features/trust/TrustNoticeBanner';
 import { authService } from '../services/authService';
 import { listingService } from '../services/listingService';
+import { UserProfile } from '../types/auth';
 import { MarketplaceListing } from '../types/product';
 import { formatDateTime, formatShortHash } from '../lib/formatters';
 
 export function SellerProfilePage() {
   const { id } = useParams<{ id: string }>();
-  const profile = id ? authService.getUserById(id) : undefined;
+  const [profile, setProfile] = useState<UserProfile | undefined>(
+    id ? authService.getUserById(id) : undefined
+  );
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!id) return;
-    void listingService.getListingsBySeller(id).then(setListings);
+    setLoading(true);
+    void Promise.all([
+      authService.getSellerProfile(id),
+      listingService.getListingsBySeller(id),
+    ]).then(([sellerRes, items]) => {
+      if (sellerRes) setProfile(sellerRes.seller);
+      setListings(items);
+      setLoading(false);
+    });
   }, [id]);
 
-  if (!profile) {
+  if (!loading && !profile) {
     return (
       <PublicLayout>
         <div className="mx-auto max-w-3xl px-4 py-16">
-          <ErrorState title="Profile not found" description="No demo seller or freelancer matches this ID." />
+          <ErrorState title="Profile not found" description="No seller matches this ID." />
         </div>
       </PublicLayout>
     );
   }
+
+  if (!profile) return null;
 
   return (
     <PublicLayout>
@@ -59,7 +73,7 @@ export function SellerProfilePage() {
           </div>
 
           <div className="rounded-[var(--sk-radius-xl)] border border-[var(--sk-border-subtle)] bg-[var(--sk-bg-surface)] p-6 shadow-card lg:col-span-4">
-            <h2 className="font-display text-sm font-semibold">IdentityRegistry Record (Demo)</h2>
+            <h2 className="font-display text-sm font-semibold">IdentityRegistry Record</h2>
             <dl className="mt-3 space-y-2 text-xs">
               <div className="flex justify-between">
                 <dt className="text-[var(--sk-text-muted)]">Credential ID</dt>
@@ -78,10 +92,8 @@ export function SellerProfilePage() {
                 <dd className="font-mono">{formatShortHash(profile.credential.onChainCommitment)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[var(--sk-text-muted)]">Handover Signals (Demo)</dt>
-                <dd>
-                  {profile.completedDeliveriesDemo} completed / {profile.failedDeliveriesDemo} failed
-                </dd>
+                <dt className="text-[var(--sk-text-muted)]">Completed Deliveries</dt>
+                <dd>{profile.completedDeliveriesDemo}</dd>
               </div>
             </dl>
             <p className="mt-3 text-[11px] text-[var(--sk-text-muted)]">{profile.reliabilityNote}</p>
@@ -91,14 +103,14 @@ export function SellerProfilePage() {
         <div className="mt-6">
           <TrustNoticeBanner
             kind="trust"
-            customText="Identity credentials are separate from product condition reports and service deliverables. A verified seller's product is not automatically verified."
+            customText="Identity credentials are separate from product condition reports. A verified seller's device is not automatically verified."
           />
         </div>
 
         <h2 className="mt-8 font-display text-xl font-bold">
-          Active Products &amp; Online Services ({listings.length})
+          Active Listings ({listings.length})
         </h2>
-        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {listings.map((item) =>
             item.kind === 'product' ? (
               <ProductCard key={item.id} product={item} />

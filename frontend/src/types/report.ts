@@ -19,6 +19,7 @@ export interface AiObservationItem {
   observation: string;
   confidenceLabel: 'High Confidence' | 'Uncertain — Needs Human Review';
   mismatchFlagged: boolean;
+  confidenceScore?: number;
 }
 
 export interface ConditionReport {
@@ -26,6 +27,7 @@ export interface ConditionReport {
   version: string;
   listingId: string;
   listingTitle: string;
+  sellerId?: string;
   sellerCredentialId: string;
   issuer: string;
   createdAt: string;
@@ -51,6 +53,22 @@ export interface ConditionReport {
     ocrExtracted: Record<string, string>;
     findings: AiObservationItem[];
     requiresHumanReview: boolean;
+    reviewReasons?: string[];
+    mediaQuality?: {
+      evidenceId?: string;
+      passed?: boolean;
+      blurScore?: number;
+      brightness?: number;
+      glareRatio?: number;
+      isDuplicate?: boolean;
+      warnings?: string[];
+    }[];
+    providerMetadata?: {
+      providerName?: string;
+      modelId?: string;
+      usedFallback?: boolean;
+      analysisTimestamp?: string;
+    };
   };
   professionalInspection: {
     performed: boolean;
@@ -60,9 +78,14 @@ export interface ConditionReport {
   blockchainProof: {
     registry: 'ProductRegistry';
     reportHash: string;
+    computedHash?: string;
     txReference: string;
+    txHash?: string | null;
+    contractAddress?: string | null;
+    network?: string;
     anchoredAt: string;
-    integrityMatchesDemo: boolean;
+    integrityMatchesDemo?: boolean;
+    onChainAnchored?: boolean;
     limitationNote: string;
   };
   isDemo: boolean;
@@ -80,7 +103,14 @@ export interface VerificationResult {
   registeredHash: string;
   computedHash: string;
   hashMatches: boolean;
-  anchoredAt: string;
+  localHashMatches?: boolean;
+  onChainVerified?: boolean;
+  onChainAvailable?: boolean;
+  contractAddress?: string | null;
+  txHash?: string | null;
+  network?: string;
+  chainId?: number;
+  anchoredAt: string | null;
   explanation: string;
   isDemo: boolean;
 }

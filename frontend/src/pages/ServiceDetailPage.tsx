@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle2, Clock, Globe, Heart, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { CheckCircle2, Clock, Globe, Heart, MessageSquare, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { Modal } from '../components/ui/Modal';
+import { TextArea } from '../components/ui/Input';
 import { ErrorState } from '../components/feedback/ErrorState';
 import { Skeleton } from '../components/ui/Skeleton';
 import { TrustNoticeBanner } from '../features/trust/TrustNoticeBanner';
@@ -15,9 +17,11 @@ import { ServiceListing } from '../types/product';
 export function ServiceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { wishlistIds, toggleWishlist, addToCart } = useAppContext();
+  const { wishlistIds, toggleWishlist, addToCart, pushToast } = useAppContext();
   const [service, setService] = useState<ServiceListing | null>(null);
   const [selectedPkgId, setSelectedPkgId] = useState<string>('');
+  const [contactOpen, setContactOpen] = useState(false);
+  const [briefNote, setBriefNote] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -53,7 +57,7 @@ export function ServiceDetailPage() {
         <div className="mx-auto max-w-3xl px-4 py-16">
           <ErrorState
             title="Online service not found"
-            description="This service package does not exist in demo inventory."
+            description="This service package does not exist in inventory."
             onRetry={() => navigate('/search?kind=service')}
           />
         </div>
@@ -80,6 +84,18 @@ export function ServiceDetailPage() {
       reportId: null,
     });
     navigate('/checkout');
+  };
+
+  const handleSendBrief = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (briefNote.trim().length < 5) return;
+    setContactOpen(false);
+    setBriefNote('');
+    pushToast({
+      tone: 'trust',
+      title: `Scope inquiry logged for ${service.freelancerName} (Demo)`,
+      description: 'Milestone request saved for prototype walkthrough.',
+    });
   };
 
   return (
@@ -119,7 +135,7 @@ export function ServiceDetailPage() {
               </p>
 
               <h2 className="mt-6 text-xs font-semibold uppercase tracking-wider text-[var(--sk-text-muted)]">
-                Verified Milestone Deliverables
+                Verified Milestone Deliverables &amp; Portfolio Proofs
               </h2>
               <ul className="mt-3 space-y-2 text-sm text-[var(--sk-text-secondary)]">
                 {service.deliverableProofs.map((proof) => (
@@ -134,7 +150,6 @@ export function ServiceDetailPage() {
             <TrustNoticeBanner kind="trust" customText={service.verificationScopeNote} />
           </div>
 
-          {/* Package Tiers & Freelancer Credential */}
           <div className="space-y-5 lg:col-span-5">
             <div className="rounded-[var(--sk-radius-xl)] border border-[var(--sk-border-subtle)] bg-[var(--sk-bg-surface)] p-6 shadow-card">
               <h2 className="font-display text-base font-semibold">Select Scope Package</h2>
@@ -176,21 +191,31 @@ export function ServiceDetailPage() {
                 </ul>
               </div>
 
-              <div className="mt-5 flex gap-2">
-                <Button fullWidth size="lg" onClick={handleBookMilestone}>
-                  <ShoppingBag className="h-4 w-4" /> Book Milestone (Demo)
-                </Button>
+              <div className="mt-5 space-y-2.5">
+                <div className="flex gap-2">
+                  <Button fullWidth size="lg" onClick={handleBookMilestone}>
+                    <ShoppingBag className="h-4 w-4" /> Book Milestone (Demo)
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    onClick={() => toggleWishlist(service.id)}
+                    aria-label="Save service"
+                  >
+                    <Heart
+                      className={`h-4 w-4 ${
+                        wishlisted ? 'fill-[var(--sk-danger)] text-[var(--sk-danger)]' : ''
+                      }`}
+                    />
+                  </Button>
+                </div>
                 <Button
-                  variant="secondary"
-                  size="lg"
-                  onClick={() => toggleWishlist(service.id)}
-                  aria-label="Save service"
+                  fullWidth
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setContactOpen(true)}
                 >
-                  <Heart
-                    className={`h-4 w-4 ${
-                      wishlisted ? 'fill-[var(--sk-danger)] text-[var(--sk-danger)]' : ''
-                    }`}
-                  />
+                  <MessageSquare className="h-3.5 w-3.5" /> Contact Freelancer
                 </Button>
               </div>
             </div>
@@ -211,12 +236,35 @@ export function ServiceDetailPage() {
                 to={`/sellers/${service.freelancerId}`}
                 className="mt-3 inline-block text-xs font-semibold text-[var(--sk-text-brand)] hover:underline"
               >
-                View Freelancer &amp; Product Profile →
+                View Freelancer Portfolio &amp; Listings →
               </Link>
             </div>
           </div>
         </div>
       </div>
+
+      <Modal
+        open={contactOpen}
+        onClose={() => setContactOpen(false)}
+        title={`Message ${service.freelancerName}`}
+      >
+        <form onSubmit={handleSendBrief} className="space-y-4">
+          <TextArea
+            label="Project Scope Question"
+            value={briefNote}
+            onChange={(e) => setBriefNote(e.target.value)}
+            placeholder="Share timeline, deliverables, or integration requirements..."
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setContactOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm">
+              Send Scope Inquiry (Demo)
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </PublicLayout>
   );
 }
